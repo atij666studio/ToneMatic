@@ -7,6 +7,7 @@
 # new one as newer. Its files:
 #   Tonematic-v<version>-Windows-x64-Setup.exe   the installer (tools\package-windows.ps1)
 #   Tonematic-v<version>-User-Guide.html         docs\UserGuide.html
+#   Tonematic-v<version>-User-Guide.pdf          the same, printed by Microsoft Edge
 #   Tonematic-v<version>-Source.zip              the complete source, submodules included
 #                                                (GitHub's own "Source code" zip leaves them out)
 #
@@ -53,6 +54,19 @@ $guide = Join-Path $stage "Tonematic-$tag-User-Guide.html"
 Copy-Item $setup $installer
 Copy-Item (Join-Path $repo "docs\UserGuide.html") $guide
 
+# The guide as a PDF too (the website's download window lists PDFs as the
+# manual), printed with the guide's own print styles by Edge, headless.
+$guidePdf = Join-Path $stage "Tonematic-$tag-User-Guide.pdf"
+$edge = @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe",
+          "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+if (-not $edge) { throw "Microsoft Edge not found: it prints the User Guide to PDF." }
+$guideUrl = ([Uri] (Join-Path $repo "docs\UserGuide.html")).AbsoluteUri
+$edgeProfile = Join-Path $stage "edge-profile"
+Start-Process $edge -Wait -ArgumentList "--headless", "--disable-gpu", "--no-pdf-header-footer",
+    "--user-data-dir=`"$edgeProfile`"", "--print-to-pdf=`"$guidePdf`"", "`"$guideUrl`""
+Remove-Item $edgeProfile -Recurse -Force -ErrorAction SilentlyContinue
+if (-not (Test-Path $guidePdf)) { throw "Edge didn't print the User Guide to PDF." }
+
 # The complete source: this repository at HEAD, and every submodule (Tracktion
 # Engine, and JUCE inside it) at the commit it's pinned to, in one folder.
 $name = "Tonematic-$tag-Source"
@@ -85,7 +99,7 @@ if (-not $NotesFile) {
     $NotesFile = Join-Path $stage "notes.md"
     [IO.File]::WriteAllText($NotesFile, $Notes)
 }
-gh release create $tag $installer $guide $source --repo $Repository --target (git -C $repo rev-parse HEAD) `
+gh release create $tag $installer $guide $guidePdf $source --repo $Repository --target (git -C $repo rev-parse HEAD) `
     --title "ToneMatic $tag" --notes-file $NotesFile --latest
 if ($LASTEXITCODE -ne 0) { throw "The release wasn't created." }
 

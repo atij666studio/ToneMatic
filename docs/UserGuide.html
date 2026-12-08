@@ -26,6 +26,20 @@ td, th { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line);
 th { color:var(--dim); font-weight:600; }
 .tip { background:var(--panel); border-left:3px solid var(--accent); padding:10px 14px; margin:12px 0; border-radius:0 6px 6px 0; }
 @media (max-width: 760px) { nav { position:static; width:auto; border-right:0; border-bottom:1px solid var(--line); } main { margin-left:0; padding:20px 16px 60px; } }
+/* Printed (and the PDF on the Releases page): light, one column, the sidebar as a contents page. */
+@media print {
+  :root { --bg:#fff; --panel:#f4f3ef; --ink:#1f2023; --dim:#55585e; --accent:#9a5a0b; --line:#d6d3cc; --key:#efeee9; }
+  @page { margin: 16mm 15mm; }
+  body { font-size:11pt; }
+  nav { position:static; width:auto; overflow:visible; padding:0 0 12px; border:0; background:none; break-after:page; }
+  nav h1 { font-size:22pt; letter-spacing:.06em; margin:0 0 16px; }
+  nav a { color:var(--ink); font-size:12pt; padding:3px 0; }
+  main { margin:0; max-width:none; padding:0; }
+  h2 { break-before:page; border-top:0; margin-top:0; }
+  h2:first-of-type { break-before:auto; }
+  h2, h3 { break-after:avoid; }
+  tr, .tip { break-inside:avoid; }
+}
 </style>
 </head>
 <body>
