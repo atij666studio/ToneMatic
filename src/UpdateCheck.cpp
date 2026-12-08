@@ -65,7 +65,13 @@ std::optional<Release> parse (const juce::String& releaseJson)
 
     if (auto* assets = json["assets"].getArray())
         for (auto& asset : *assets)
+           #if JUCE_MAC
+            if (asset["name"].toString().containsIgnoreCase ("macOS"))
+           #elif JUCE_LINUX
+            if (asset["name"].toString().containsIgnoreCase ("Linux"))
+           #else
             if (asset["name"].toString().endsWithIgnoreCase (".exe"))
+           #endif
                 r.download = asset["browser_download_url"].toString();
 
     if (r.version.isEmpty() || ! r.version.containsOnly ("0123456789."))

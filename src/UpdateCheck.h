@@ -5,7 +5,8 @@
 // Help > Check for Updates... (and, once a day at startup, by itself unless
 // turned off): asks GitHub for the latest release of ToneMatic's public
 // repository (defaultUrl) -- its tag is the version ("v0.2.0"), its notes
-// are what's new, its Windows installer (an .exe asset) the download -- and
+// are what's new, the build for this system (the Windows .exe, or the macOS
+// or Linux archive) the download -- and
 // if that's newer than this one, offers the download (or to skip that
 // version). Nothing is sent but the request. A release is published by
 // tools/publish-release.ps1. The "updateUrl" setting points it elsewhere.

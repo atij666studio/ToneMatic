@@ -1,13 +1,22 @@
 # ToneMatic
 
-A free, open-source DAW for Windows by ATIJ 666 STUDIO: recording, editing,
+A free, open-source DAW for Windows, with early macOS and Linux builds, by ATIJ 666 STUDIO: recording, editing,
 MIDI, mixing and mastering, light and quick, with a classic studio workflow.
 It brings together what Pro Tools, Logic and Reaper each do best: Pro Tools'
 editing, Logic's instruments and players, Reaper's flexibility.
 
-**Download:** the installer is on the
-[Releases page](https://github.com/atij666studio/Tonematic/releases/latest),
+**Download:** the Windows installer is on the
+[Releases page](https://github.com/atij666studio/ToneMatic/releases/latest),
 with the User Guide and the complete source code.
+
+**macOS and Linux (early builds):** the same page has
+`Tonematic-<version>-macOS-arm64.zip` (Apple Silicon) and
+`Tonematic-<version>-Linux-x64.tar.gz`. The bundled plugins, Safe Mode,
+video and the speaking voices are Windows-only for now; VST3 and CLAP
+plugins you have installed work. The Mac app isn't notarized: unzip it,
+move it to Applications, then right-click it and choose Open (or allow it
+in System Settings > Privacy & Security). On Linux, unpack it and run
+`ToneMatic/Tonematic`; it needs ALSA or JACK, curl, FreeType and X11.
 
 ## Why ToneMatic exists
 
@@ -57,7 +66,7 @@ ToneMatic is developed on Windows. You need:
   [Inno Setup 6](https://jrsoftware.org/isinfo.php), for the installer
 
 ```text
-git -c url."https://github.com/".insteadOf=git@github.com: clone --recurse-submodules https://github.com/atij666studio/Tonematic.git
+git -c url."https://github.com/".insteadOf=git@github.com: clone --recurse-submodules https://github.com/atij666studio/ToneMatic.git
 cd ToneMatic
 cmake --preset windows
 cmake --build --preset windows-release
@@ -76,10 +85,20 @@ cmake --build build-win --config Release --target TonematicSetup TonematicPlugin
 powershell -ExecutionPolicy Bypass -File tools\package-windows.ps1
 ```
 
+**macOS and Linux:** Xcode's command-line tools (macOS) or GCC and the
+development packages listed in `.github/workflows/macos-linux.yml` (Linux),
+CMake, then:
+
+```text
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --target Tonematic --parallel 4
+```
+
 **On GitHub:** every push is built and packaged by GitHub Actions
-(`.github/workflows/windows.yml`; the installer is on the run's page).
-Pushing a version tag that matches `src/Main.cpp`, with the release notes as
-its message (`git tag -a v0.1.1 -m "..."`), publishes that release.
+for Windows, macOS and Linux (`.github/workflows/`; the builds are on each
+run's page). Pushing a version tag that matches `src/Main.cpp`, with the
+release notes as its message (`git tag -a v0.1.1 -m "..."`), publishes that
+release with all three.
 
 **Tests:** `bash tools/regress.sh` (Git Bash) runs ToneMatic's own tests
 against a demo session; `bash tools/regress.sh <test> ...` runs some of them.

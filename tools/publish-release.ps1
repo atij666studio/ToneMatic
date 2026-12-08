@@ -12,14 +12,17 @@
 #
 # Run it in the public repository, with HEAD committed and pushed:
 #   powershell -ExecutionPolicy Bypass -File tools\publish-release.ps1 -Notes "What's new, in a line or two."
+# or, for longer notes (or notes with quotes in them), -NotesFile notes.md.
 # Needs the GitHub CLI (gh), signed in to the account that owns the repository.
 param(
-    [Parameter(Mandatory = $true)] [string] $Notes,
+    [string] $Notes,
+    [string] $NotesFile,
     [string] $Repository = "atij666studio/ToneMatic",
     [string] $BuildDir = "build-win"
 )
 
 $ErrorActionPreference = "Stop"
+if (-not $Notes -and -not $NotesFile) { throw "Give the release notes: -Notes or -NotesFile." }
 # Windows' own tar (bsdtar): it writes .zip; a Git or MSYS tar earlier on PATH doesn't.
 $tarExe = Join-Path $env:SystemRoot "System32\tar.exe"
 $repo = Split-Path -Parent $PSScriptRoot
@@ -76,8 +79,14 @@ if ($LASTEXITCODE -ne 0) { throw "Couldn't zip the source." }
 # (the zip is made; a file still held open -- by a virus scanner, say -- can stay behind)
 Remove-Item $tree -Recurse -Force -ErrorAction SilentlyContinue
 
+# The notes go to gh in a file: Windows PowerShell passes quotes inside an
+# argument to programs unescaped, which splits it.
+if (-not $NotesFile) {
+    $NotesFile = Join-Path $stage "notes.md"
+    [IO.File]::WriteAllText($NotesFile, $Notes)
+}
 gh release create $tag $installer $guide $source --repo $Repository --target (git -C $repo rev-parse HEAD) `
-    --title "ToneMatic $tag" --notes $Notes --latest
+    --title "ToneMatic $tag" --notes-file $NotesFile --latest
 if ($LASTEXITCODE -ne 0) { throw "The release wasn't created." }
 
 Write-Host "Published: https://github.com/$Repository/releases/tag/$tag"

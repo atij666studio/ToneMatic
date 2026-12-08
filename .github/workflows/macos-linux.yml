@@ -1,18 +1,23 @@
 # Builds ToneMatic for macOS (Apple Silicon) and Linux (x64) on GitHub's
 # machines (free for public repositories). The bundled plugins, Safe Mode and
 # the installer are Windows-only for now; everything else is built. Each run
-# keeps the app as a download on its page for 14 days.
+# keeps the app as a download on its page for 14 days. On a version tag, the
+# two builds are added to the release the Windows build publishes.
 name: macOS and Linux builds
 
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: write   # (adding the builds to a release on a tag)
+
 concurrency:
   group: unix-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 
 jobs:
   macos:
@@ -39,9 +44,12 @@ jobs:
           "$app/Contents/MacOS/Tonematic" --write-icon "$RUNNER_TEMP/icon.png"
           ls -la "$RUNNER_TEMP/icon.png"
 
+      # Not notarized: an ad-hoc signature lets it run on Apple Silicon once
+      # it's allowed (right-click > Open, or Privacy & Security > Open Anyway).
       - name: Zip
         run: |
           app=$(find build -name "Tonematic.app" -type d -maxdepth 4 | head -1)
+          codesign --force --deep -s - "$app"
           ditto -c -k --keepParent "$app" ToneMatic-macOS-arm64.zip
 
       - uses: actions/upload-artifact@v4
@@ -91,3 +99,33 @@ jobs:
           name: ToneMatic-Linux-x64
           path: ToneMatic-Linux-x64.tar.gz
           retention-days: 14
+
+  # On a version tag: wait for the Windows build to publish the release (it
+  # takes longer), then add these two builds to it.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [macos, linux]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Wait for the release
+        run: |
+          for i in $(seq 1 64); do
+            gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json tagName > /dev/null 2>&1 && exit 0
+            sleep 300
+          done
+          echo "No release $TAG after 5 hours (did the Windows build fail?)"; exit 1
+
+      - name: Add the builds
+        run: |
+          mv dist/ToneMatic-macOS-arm64.zip "dist/Tonematic-$TAG-macOS-arm64.zip"
+          mv dist/ToneMatic-Linux-x64.tar.gz "dist/Tonematic-$TAG-Linux-x64.tar.gz"
+          gh release upload "$TAG" dist/Tonematic-$TAG-* --repo "$GITHUB_REPOSITORY" --clobber

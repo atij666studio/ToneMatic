@@ -59,6 +59,11 @@ checks the result. The tests live in `MainComponent::batchProcessSession`.
 
 ## Platforms
 
-ToneMatic is developed and tested on Windows (MSVC 2022). JUCE and
-Tracktion Engine are cross-platform and the presets in `CMakePresets.json`
-cover macOS too, but the macOS build hasn't been tested yet.
+ToneMatic is developed and tested on Windows (MSVC 2022). GitHub Actions
+also builds it for macOS (Apple Silicon, Clang) and Linux (x64, GCC) and
+checks that it starts (`.github/workflows/macos-linux.yml`). Those builds
+leave out what's still Windows-only: the bundled plugins
+(`cmake/BundledPlugins.cmake`), Safe Mode's out-of-process plugin host
+(`src/sandbox`), Media Foundation video and the SAPI voices
+(`src/SapiVoice.cpp` has a stub). What differs by system -- where tools and
+folders are -- goes through `src/PlatformPaths.h`.

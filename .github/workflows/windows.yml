@@ -3,7 +3,7 @@
 #     is kept as a download on the run's page for 14 days
 #   - a pushed version tag (v0.1.1 ...): the same, then publishes the release with
 #     tools/publish-release.ps1 -- the installer, the User Guide and the complete
-#     source. The tag must match the version in src/Main.cpp. Release notes are the
+#     source (macos-linux.yml then adds the macOS and Linux builds to it). The tag must match the version in src/Main.cpp. Release notes are the
 #     tag's message (git tag -a v0.1.1 -m "What's new").
 name: Windows build
 
@@ -79,4 +79,6 @@ jobs:
           git fetch --force origin "refs/tags/${tag}:refs/tags/${tag}"
           $notes = (git tag -l --format='%(contents)' $tag | Out-String).Trim()
           if (-not $notes) { $notes = "ToneMatic $tag." }
-          powershell -ExecutionPolicy Bypass -File tools\publish-release.ps1 -Notes $notes
+          $notesFile = Join-Path $env:RUNNER_TEMP "notes.md"
+          [IO.File]::WriteAllText($notesFile, $notes)
+          powershell -ExecutionPolicy Bypass -File tools\publish-release.ps1 -NotesFile $notesFile
