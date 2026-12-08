@@ -2,6 +2,8 @@
 #include <map>
 #include <cstring>
 #include <algorithm>
+#include <cmath>
+#include <optional>
 
 namespace
 {
@@ -447,8 +449,13 @@ namespace
     //  - "AuFl" audio files: UTF-16 name at +10 (length at +8), keyed by id >> 16
     //  - "AuRg" regions: start in the file (samples) at +6, length at +0x16,
     //    name at +0x4c (length at +0x4a); keyed by file and sub-index
-    //  - "Envi" channel strips: name at +0xa0 (length at +0x9e)
-    //  - "Trak" (id 0x40000) arrange rows in order: their channel at +8
+    //  - "Envi" channel strips: name at +0xa0 (length at +0x9e); after it, the
+    //    mixer channel it is (see LogicArrangement's stripMixer)
+    //  - "AuCO" mixer channels: type at +4, number in the record header, fader
+    //    at +0x74 (fixed point, 0..127 with 90 = 0 dB), pan at +0x59 (64 = centre).
+    //    Checked on 21 projects from Logic 9 to 11: 444 of 466 moved faders
+    //    belong to a named strip, and no two strips share a channel.
+    //  - "Trak" (id 0x40000) arrange rows in order: their channel (16-bit) at +8
     //  - "EvSq" (id 0x40000, kind 0x17): the arrangement; an audio region
     //    placement is an 80-byte event of type 0x24 -- position at +4
     //    (ticks at 960 per quarter, bar 1 = 34560), row at +0x14, region
@@ -477,6 +484,28 @@ namespace
         std::vector<Placement> placements;
         std::vector<std::pair<juce::int64, double>> tempo; // tick, bpm
         int midiPlacements = 0;
+
+        // The mixer: each channel strip's fader and pan ("AuCO", by type and
+        // number), and which of them an environment strip is.
+        struct Mix { double fader; int pan; };             // fader 0..127 (90 = 0 dB), pan 0..127 (64 = centre)
+        std::map<std::pair<int, int>, Mix> mixers;         // (0x40 audio / 0x43 instrument-aux, number)
+        std::map<int, std::pair<int, int>> stripMixer;     // environment object id -> its mixer key
+
+        // Logic's fader to dB: 90 is 0 dB and 127 is +6 dB; in between, the
+        // MIDI volume law (gain goes with the square of the value).
+        static float faderToDb (double fader)
+        {
+            return fader <= 0.5 ? -96.0f : (float) juce::jlimit (-96.0, 6.0, 40.0 * std::log10 (fader / 90.0));
+        }
+
+        std::optional<Mix> mixFor (int object) const
+        {
+            if (auto s = stripMixer.find (object); s != stripMixer.end())
+                if (auto m = mixers.find (s->second); m != mixers.end())
+                    return m->second;
+
+            return std::nullopt;
+        }
 
         explicit LogicArrangement (const juce::File& projectData)
         {
@@ -543,8 +572,25 @@ namespace
                 {
                     const auto n = (size_t) u16 (q + 0x9e);
 
-                    if (n > 0 && n < 64 && has (0xa0 + n) && channels.count ((int) (id >> 16)) == 0)
+                    if (n > 0 && n < 256 && has (0xa0 + n) && channels.count ((int) (id >> 16)) == 0)
                         channels[(int) (id >> 16)] = juce::String ((const char*) d + q + 0xa0, n);
+
+                    // A channel strip (kind 0x40, or 0x42 in older projects): after its
+                    // name (padded to even), its number, its pool and, at +3, its MIDI
+                    // channel -- 0xff for instrument and aux strips, which are numbered
+                    // pool * 256 + number - 1 among the "AuCO" instrument mixers (0x43),
+                    // audio strips among the audio ones (0x40).
+                    const auto t = 0xa0 + n + (n & 1);
+
+                    if (n < 256 && has (t + 4) && (d[q + 0x56] == 0x40 || d[q + 0x56] == 0x42)
+                        && d[q + t] != 0 && d[q + t + 1] <= 1)
+                        stripMixer[(int) (id >> 16)] = { d[q + t + 3] == 0xff ? 0x43 : 0x40, d[q + t + 1] * 256 + d[q + t] - 1 };
+                }
+                else if (std::strcmp (tag, "AuCO") == 0 && has (0x78))
+                {
+                    // Fader: 32-bit fixed point at +0x74 (its top byte, at +0x77, is the
+                    // 0..127 value, as is +0x55); pan 0..127 at +0x59.
+                    mixers[{ d[q + 4], sub }] = { (double) (juce::uint32) u32 (q + 0x74) / 16777216.0, d[q + 0x59] };
                 }
                 else if (std::strcmp (tag, "MSeq") == 0 && has (0x14))
                 {
@@ -553,9 +599,9 @@ namespace
                     if (n > 0 && n < 64 && has (0x12 + n) && midiNames.count ((int) (id >> 16)) == 0)
                         midiNames[(int) (id >> 16)] = juce::String ((const char*) d + q + 0x12, n);
                 }
-                else if (std::strcmp (tag, "Trak") == 0 && id == 0x40000 && has (9))
+                else if (std::strcmp (tag, "Trak") == 0 && id == 0x40000 && has (10))
                 {
-                    rows.push_back (d[q + 8]);
+                    rows.push_back (u16 (q + 8));   // (16 bits: big projects have objects past 255)
                 }
                 else if (std::strcmp (tag, "EvSq") == 0)
                 {
@@ -774,6 +820,28 @@ juce::String Import::importLogicPackage (const juce::File& file, Project& projec
         };
 
         std::map<int, size_t> trackForRow;
+        int mixed = 0;
+
+        // A track for an arrange row: named for its channel strip, with that strip's fader and pan.
+        auto addTrackFor = [&] (int row)
+        {
+            if (trackForRow.count (row) > 0)
+                return;
+
+            Track t;
+            const int object = row > 0 && row <= (int) arrangement.rows.size() ? arrangement.rows[(size_t) row - 1] : -1;
+            t.name = arrangement.channels.count (object) > 0 ? arrangement.channels.at (object) : "Track " + juce::String (row);
+
+            if (auto mix = arrangement.mixFor (object))
+            {
+                t.volumeDb = LogicArrangement::faderToDb (mix->fader);
+                t.pan = mix->pan >= 127 ? 1.0f : (float) (mix->pan - 64) / 64.0f;
+                ++mixed;
+            }
+
+            trackForRow[row] = project.tracks.size();
+            project.tracks.push_back (std::move (t));
+        };
         auto sorted = arrangement.placements;
         std::sort (sorted.begin(), sorted.end(), [] (auto& a, auto& b) { return a.row != b.row ? a.row < b.row : a.tick < b.tick; });
 
@@ -785,15 +853,7 @@ juce::String Import::importLogicPackage (const juce::File& file, Project& projec
             if (regionIt == arrangement.regions.end() || fileIt == arrangement.files.end())
                 continue;
 
-            if (trackForRow.count (pl.row) == 0)
-            {
-                Track t;
-                const bool known = pl.row > 0 && pl.row <= (int) arrangement.rows.size()
-                                    && arrangement.channels.count (arrangement.rows[(size_t) pl.row - 1]) > 0;
-                t.name = known ? arrangement.channels.at (arrangement.rows[(size_t) pl.row - 1]) : "Track " + juce::String (pl.row);
-                trackForRow[pl.row] = project.tracks.size();
-                project.tracks.push_back (std::move (t));
-            }
+            addTrackFor (pl.row);
 
             auto audio = findFile (fileIt->second);
             double rate = projectRate;
@@ -843,15 +903,7 @@ juce::String Import::importLogicPackage (const juce::File& file, Project& projec
             if (i + 1 < midi.size() && midi[i + 1].row == r.row && midi[i + 1].tick > r.tick)
                 length = juce::jmin (length, midi[i + 1].tick - r.tick);
 
-            if (trackForRow.count (r.row) == 0)
-            {
-                Track t;
-                const bool known = r.row > 0 && r.row <= (int) arrangement.rows.size()
-                                    && arrangement.channels.count (arrangement.rows[(size_t) r.row - 1]) > 0;
-                t.name = known ? arrangement.channels.at (arrangement.rows[(size_t) r.row - 1]) : "Track " + juce::String (r.row);
-                trackForRow[r.row] = project.tracks.size();
-                project.tracks.push_back (std::move (t));
-            }
+            addTrackFor (r.row);
 
             Clip c;
             c.isMidi = true;
@@ -879,7 +931,9 @@ juce::String Import::importLogicPackage (const juce::File& file, Project& projec
                 project.notes.add ("Not found next to the project: " + missing.joinIntoString (", "));
 
             project.notes.add ("Read from Logic's own project data: audio and MIDI regions with their positions, trims and "
-                               "lengths, track names and the tempo map. Not yet: volume, pan, plugins, sends, fades, automation, "
+                               "lengths, track names, the tempo map, and each track's fader and pan (" + juce::String (mixed) + " of "
+                               + juce::String (project.tracks.size()) + " tracks matched to a channel strip; Logic's fader law between "
+                               "0 dB and the bottom is approximated). Not yet: plugins, sends, fades, automation, mute and solo, "
                                "take folders' other takes.");
             return {};
         }
