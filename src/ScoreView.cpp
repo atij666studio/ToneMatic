@@ -434,7 +434,7 @@ namespace
                         {
                             float sum = 0.0f;
                             for (auto pitch : pc.pitches) sum += (float) diatonic (pitch).first;
-                            return sum / (float) juce::jmax<size_t> (1, pc.pitches.size());
+                            return sum / (float) std::max<size_t> (1, pc.pitches.size());
                         };
 
                         if (group[i] >= 0 && members[group[i]].size() > 1)
