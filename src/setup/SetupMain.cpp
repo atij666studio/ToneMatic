@@ -129,7 +129,7 @@ namespace
         ~Installer() override   { stopThread (10000); }
 
         std::atomic<float> progress { 0.0f };
-        juce::String version { "0.1.0" };
+        juce::String version { "0.1.1" };
         std::atomic<bool> finishedOk { false };
 
         void run() override
