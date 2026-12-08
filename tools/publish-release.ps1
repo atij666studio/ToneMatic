@@ -20,6 +20,8 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+# Windows' own tar (bsdtar): it writes .zip; a Git or MSYS tar earlier on PATH doesn't.
+$tarExe = Join-Path $env:SystemRoot "System32\tar.exe"
 $repo = Split-Path -Parent $PSScriptRoot
 
 $main = Get-Content (Join-Path $repo "src\Main.cpp") -Raw
@@ -59,7 +61,7 @@ function Add-Archive([string] $from, [string] $into) {
     $tar = Join-Path $stage "part.tar"
     git -C $from archive --format=tar -o $tar HEAD
     if ($LASTEXITCODE -ne 0) { throw "git archive failed in $from." }
-    tar -xf $tar -C $into
+    & $tarExe -xf $tar -C $into
     Remove-Item $tar
 }
 
@@ -69,7 +71,7 @@ foreach ($sub in (git -C $repo submodule foreach --quiet --recursive 'echo $disp
 }
 
 $source = Join-Path $stage "$name.zip"
-tar -a -cf $source -C $stage $name
+& $tarExe -a -cf $source -C $stage $name
 if ($LASTEXITCODE -ne 0) { throw "Couldn't zip the source." }
 Remove-Item $tree -Recurse -Force
 
