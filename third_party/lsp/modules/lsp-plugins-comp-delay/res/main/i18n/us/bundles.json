@@ -1,0 +1,12 @@
+{
+	"comp_delay": {
+		"description": "This plugin allows to add short delay to compensate the phase offset\nrelatively to other channels. The main idea is to add some delay\nof the signal recorded by set of microphones placed at different\npositions and distances from the sound source.",
+		"name": "Compensation Delay"
+	},
+	"launcher": {
+		"comp_delay_mono": "Mono",
+		"comp_delay_stereo": "Stereo",
+		"comp_delay_x2_stereo": "Stereo X2"
+	}
+}
+

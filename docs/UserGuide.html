@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ToneMatic User Guide</title>
+<style>
+:root { --bg:#1c1d20; --panel:#25272b; --ink:#e7e5df; --dim:#9da0a6; --accent:#ffb02e; --line:#34373c; --key:#33363b; }
+@media (prefers-color-scheme: light) { :root { --bg:#f6f4ef; --panel:#ffffff; --ink:#1f2023; --dim:#5d6066; --accent:#b4690e; --line:#dddad3; --key:#ecebe6; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font: 15px/1.6 -apple-system, "Segoe UI", Roboto, sans-serif; }
+nav { position:fixed; top:0; left:0; bottom:0; width:250px; overflow:auto; padding:22px 18px; background:var(--panel); border-right:1px solid var(--line); }
+nav h1 { font-size:15px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); margin:0 0 14px; }
+nav a { display:block; color:var(--dim); text-decoration:none; padding:4px 0; font-size:14px; }
+nav a:hover { color:var(--ink); }
+main { margin-left:250px; max-width:860px; padding:28px 40px 80px; }
+h2 { font-size:24px; margin:44px 0 6px; padding-top:8px; border-top:1px solid var(--line); }
+h2:first-of-type { border-top:0; margin-top:0; }
+h3 { font-size:16px; margin:22px 0 4px; color:var(--accent); }
+p, li { color:var(--ink); }
+.lead { color:var(--dim); font-size:16px; }
+kbd { background:var(--key); border:1px solid var(--line); border-bottom-width:2px; border-radius:4px; padding:0 5px; font: 12px ui-monospace, Consolas, monospace; }
+.menu { font-weight:600; }
+table { border-collapse:collapse; width:100%; margin:8px 0 16px; font-size:14px; }
+td, th { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color:var(--dim); font-weight:600; }
+.tip { background:var(--panel); border-left:3px solid var(--accent); padding:10px 14px; margin:12px 0; border-radius:0 6px 6px 0; }
+@media (max-width: 760px) { nav { position:static; width:auto; border-right:0; border-bottom:1px solid var(--line); } main { margin-left:0; padding:20px 16px 60px; } }
+</style>
+</head>
+<body>
+<nav>
+  <h1>ToneMatic</h1>
+  <a href="#start">Getting started</a>
+  <a href="#record">Recording</a>
+  <a href="#tracks">Tracks &amp; instruments</a>
+  <a href="#players">Drummer &amp; Session Players</a>
+  <a href="#edit">Editing</a>
+  <a href="#midi">MIDI</a>
+  <a href="#mix">Mixing</a>
+  <a href="#master">Mastering &amp; export</a>
+  <a href="#atmos">Dolby Atmos</a>
+  <a href="#sessions">Sessions, tabs, import</a>
+  <a href="#custom">Making it yours</a>
+  <a href="#remote">Remote &amp; controllers</a>
+  <a href="#keys">Key shortcuts</a>
+  <a href="#trouble">When something's wrong</a>
+</nav>
+<main>
+
+<h2 id="start">Getting started</h2>
+<p class="lead">ToneMatic brings together what Pro Tools, Logic and Reaper each do best: Pro Tools' editing, Logic's instruments and players, Reaper's flexibility.</p>
+<h3>The Start window</h3>
+<p>When ToneMatic opens, the <b>Start</b> window lists your recent sessions (double-click one, or select it and press <kbd>Enter</kbd>). It also has New Empty Session, New from Template, Open Session... and Open Another DAW's Project.... <b>When ToneMatic starts</b> (at the bottom) chooses what happens next time: show this window, <b>open the last session</b> straight away (as Reaper does), or start a new empty session. <span class="menu">File &gt; Start Window...</span> brings it back at any time. If ToneMatic didn't close properly last time, it offers to recover your work first.</p>
+<h3>Your audio interface</h3>
+<p><span class="menu">View &gt; Audio Settings</span> picks the interface (ASIO is best on Windows), the sample rate and the buffer size. The button at the far left of the toolbar opens your interface's own software (Eleven Rack Editor, Polar Control, Focusrite Control, UA Console...). Right-click it to choose another app for the interface.</p>
+<h3>A first recording</h3>
+<ol>
+<li><span class="menu">Track &gt; New Tracks</span> (or the <b>+</b> button): pick <i>Electric Guitar</i>, <i>Vocal</i>, <i>Audio</i>...</li>
+<li>Click the track's <b>In</b> button to choose its input, and <b>R</b> to arm it.</li>
+<li>Press <kbd>R</kbd> (or the red key) to record, the square <b>Stop</b> key to stop. Stop again goes back to the start.</li>
+<li><kbd>Ctrl</kbd>+<kbd>S</kbd> saves. A new session's first save asks where it goes and gathers its audio there.</li>
+</ol>
+<div class="tip">ToneMatic keeps backups while you work. If it ever closes unexpectedly, it offers the latest one the next time it starts.</div>
+
+<h2 id="record">Recording</h2>
+<ul>
+<li><b>Options &gt; Recording</b>: the <b>file format</b> (WAV, AIFF, FLAC) and <b>bit depth</b> (16, 24, 32-bit float) new recordings are written in; your own <b>click sounds</b> for the first beat and the others; <b>Low Latency Monitoring</b> (bypasses the plugins that delay the sound on armed tracks and the master while you record through them, and puts them back when you switch it off); and how much <b>recording time</b> is left on the session's drive. ToneMatic warns before recording when it's under 10 minutes.</li>
+<li><b>Record Safe</b>: <kbd>Ctrl</kbd>+click a track's <b>R</b> (Edit or Mix window) so it can't be armed by accident; the R is struck through. Ctrl+click again to allow it.</li>
+<li><b>Count-in</b>: the <b>Count</b> key, 1 beat to 2 bars. <b>Click</b> switches the metronome.</li>
+<li><b>Punch</b> records only inside the loop range; <b>Pre/Post</b> plays a little before and after it.</li>
+<li><b>Loop recording</b>: with Loop on, each pass is a take. The takes open as a <b>take folder</b> under the track; drag across a take ("quick swipe") to use that part of it. The comp is ordinary clips with short crossfades.</li>
+<li>While recording you see the take forming: audio as a waveform, MIDI as notes. The view pages along with the playhead.</li>
+<li>After a take, its bars become the loop range (greyed while Loop is off), ready to loop straight away.</li>
+<li><b>Latency</b>: <span class="menu">Options &gt; Measure Recording Latency</span>. Wire an output to an input (or switch on your interface's loopback) and press Measure; recordings then land exactly in time.</li>
+<li><b>Hardware inserts</b> (outboard gear, reamping, the Eleven Rack): <span class="menu">Insert &gt; Built-in &gt; Hardware Insert</span>, pick the send output and the return input, connect the gear and press <b>Ping</b> -- eight clicks go out through the gear and the latency trim is set so the return lines up with the rest of the mix (turn the amp down first).</li>
+<li><b>Tuner</b>: every guitar, bass and acoustic track starts with one; click it to open it.</li>
+<li><b>Cue mixes</b> (<span class="menu">View &gt; Cue Mixes</span>; PT's cue sends, Logic's headphone mixes): give each player their own headphone mix on an output of your interface. <b>New Cue...</b> makes one (say "Drummer"): a "Cue - Drummer" track whose output goes to your second output pair (pick another under <i>Output</i>), fed by a <b>pre-fader</b> send from every track, starting from the main mix. Each track has its own fader and mute in the cue, so the drummer can have more click and less guitar -- and moving the main faders doesn't change what they hear. <i>Copy Main Mix</i> starts the cue again from the main faders; <i>Level</i> is the whole cue's volume. Make as many as you have outputs.</li>
+</ul>
+
+<h2 id="tracks">Tracks &amp; instruments</h2>
+<p><span class="menu">Track &gt; New Tracks</span> sets a track up for what you're about to play, as Logic does:</p>
+<table>
+<tr><th>Track</th><th>What it comes with</th></tr>
+<tr><td>Electric Guitar</td><td>Tuner, EQ (and the AtiNAMatiC amp, in builds that include it: its window opens to pick a tone)</td></tr>
+<tr><td>Bass Guitar</td><td>Tuner, compressor, EQ (and AtiNAMatiC, in builds that include it)</td></tr>
+<tr><td>Acoustic / Mic</td><td>Tuner, compressor, EQ, reverb ready</td></tr>
+<tr><td>Vocal</td><td>Tune, de-esser, compressor, EQ (doubler and harmony ready)</td></tr>
+<tr><td>Piano, E-Piano, Organ, Bass, Strings, Brass</td><td>ToneMatic Instruments on that sound</td></tr>
+<tr><td>Synth</td><td>Surge XT (or the built-in 4OSC)</td></tr>
+<tr><td>Drummer, Bass Player, Keyboard Player</td><td>Players that play by themselves (below)</td></tr>
+</table>
+<h3>ToneMatic Instruments and the Sound Library</h3>
+<p>The instrument window's <b>Library</b> button lists real sampled instruments: grand and upright pianos, finger and picked bass, clean, jazz, classical and steel-string guitars, organs, sax, xylophone, a live acoustic drum kit, and the full MuseScore General set. <i>Get the Sound Library</i> downloads them once (free, credited under <i>Credits and Licences</i>). <b>Load SoundFont</b> plays any .sf2 file. The knobs are Volume, Tone, Room and Transpose.</p>
+<h3>Drum Kit</h3>
+<p>Twelve kits: recorded ones with <i>Get Recorded Kits</i>, synthesised ones otherwise. Click a pad to hear it, or drop your own sample on it. Right-click a pad for more. <i>Load Folder</i> maps a folder of samples by their names (kick, snare, hat, tom, BD, SD, HH...). <i>Save as My Kit</i> keeps your drums for any track.</p>
+
+<h2 id="players">Drummer &amp; Session Players</h2>
+<p>A <b>Drummer</b> track plays by itself. Pick a style (Rock, Metal, Pop, Funk, Hip-Hop, Shuffle, Punk, Ballad, Disco, Reggae), then use the pad: across for simple to complex, up for soft to loud. Fills, swing, ride or hats, half-time and new takes are there too, and it can follow another track's rhythm with the kick.</p>
+<p>The <b>Bass Player</b> and <b>Keyboard Player</b> play the song's chords from the <b>Chord track</b> (ruler &gt; Chords, or <span class="menu">Track &gt; Add Chord at Playhead</span>). If there are no chords yet, they write a starter progression for you to change. Double-click a player's region to open its window. Everything they play is ordinary MIDI you can edit.</p>
+
+<h2 id="edit">Editing</h2>
+<h3>The Edit window</h3>
+<ul>
+<li><b>Inspector</b> (left of the tracks, <kbd>Alt</kbd>+<kbd>I</kbd>): with nothing selected, the <b>session</b> (tempo and time signature to type in; key, length, sample rate and track count); otherwise the selected track's name, volume, pan, mute and solo; the selected clip's name, <b>Start / End / Length</b>, mute, gain, pitch, fades and reverse; and the time selection's Start / End / Length. Click a value and type it exactly, in the main counter's format (<code>3|1|000</code> for bar 3, or <code>0:05.5</code> in min:sec). Each change is one undo step.</li>
+<li><b>Overview</b> (above the ruler): the whole session in miniature. Click to jump there, drag the box to scroll, use the wheel to zoom.</li>
+<li><b>Find a track</b>: type in the box at the top of the Tracks list; Enter selects the first match and scrolls to it.</li>
+<li><b>Fit Tracks to Window</b> (View menu) makes every shown track the same height so they all fit. <b>Track Numbers</b> can be switched off there too.</li>
+<li><b>Waveform zoom</b>: <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>]</kbd> / <kbd>[</kbd> draws waveforms taller or shorter, to see quiet audio (the sound doesn't change). View &gt; Waveform Zoom Reset goes back.</li>
+<li><b>Snap to Clip Edges and Markers</b> (Edit menu, <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd>): edits and moved clips land on nearby clip edges and markers, in any edit mode, before the grid.</li>
+</ul>
+<h3>Modes and tools (Pro Tools)</h3>
+<table>
+<tr><td><kbd>F1</kbd>-<kbd>F4</kbd></td><td>Shuffle, Slip, Spot, Grid</td></tr>
+<tr><td><kbd>F5</kbd>-<kbd>F9</kbd></td><td>Zoom, Trim, Select, Grab, Scrub</td></tr>
+<tr><td><kbd>F10</kbd></td><td><b>Smart Tool</b>: clip edges trim, top corners make fades, the upper half of a clip selects a range, the lower half moves it</td></tr>
+</table>
+<ul>
+<li><b>Range edits</b>: drag the Select tool down across tracks, then Delete, cut, copy, paste or <kbd>Ctrl</kbd>+<kbd>D</kbd> to duplicate.</li>
+<li><b>Clip gain lines</b> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>-</kbd>), fades and crossfades, edit groups (edit several tracks together, as with multitrack drums).</li>
+<li><b>Warp</b> and <b>Smart Tempo</b>: stretch audio to the grid, or make the tempo follow a recording.</li>
+<li><b>Pitch Editor</b> (Melodyne-style note blobs), <b>Spectral Edit</b>, and <b>Split into Stems</b> (vocals, drums, bass, other) on a clip's right-click menu. ARA plugins like Melodyne work on clips too.</li>
+<li><b>Zoom</b>: <kbd>Ctrl</kbd>+<kbd>[</kbd> / <kbd>]</kbd>, <kbd>Alt</kbd>+<kbd>1</kbd>-<kbd>5</kbd> zoom presets, <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>F</kbd> zoom to the selection.</li>
+<li><b>Loop</b>: drag across the bar ruler to set it, drag inside it to move it, double-click it to switch looping off or on.</li>
+<li><b>Arranger</b> (the <i>Arrange</i> ruler; Logic's Arrangement track, Studio One's Arranger): name the parts of the song and move them around as blocks. <b>Add a section</b>: double-click the lane (over a selection it takes the selection, otherwise 8 bars from that bar), or click the lane's <b>+</b>. Sections are named Intro, Verse, Chorus... in order and coloured by name; double-click one to rename it. <b>Click</b> a section to select its music on every track (Ctrl+C, Ctrl+D and Delete then act on it). <b>Drag</b> a section before or after another and the music moves -- every track's clips and automation, and the chords; <b>Alt</b>+drag copies it there instead. Right-click a section to <b>Duplicate</b> it (a copy straight after), <b>Delete</b> it (its music goes and the song closes up), Remove Section Only (keeps the music), Loop It, or pick a colour. Drag a section's edge to resize just the section. Every change is one undo step. View &gt; Rulers &gt; Arranger shows or hides the lane.</li>
+<li><b>Reduce Noise</b> (a clip's right-click menu; RX's Spectral De-noise, Audition's Noise Reduction): takes steady noise out of a recording -- hiss, hum, air conditioning, amp buzz. First <b>select a stretch of noise alone</b> over the clip (a gap before the singing, the amp between takes) so it can learn what the noise sounds like; with no selection it learns from the clip's quietest moments. Pick how far to bring the noise down (<i>Reduction</i>, 6-36 dB) and how much counts as noise (<i>Sensitivity</i>). Like Spectral Edit it writes a new file for the clip -- the original is never changed, and Undo puts it back.</li>
+<li><b>Align tools</b> -- built in, so you don't need Auto-Align, VocAlign or Beat Detective:
+<ul>
+<li><b>Phase Align</b> (track menu &gt; <i>Align</i>): for several mics on one source -- kick in and out, snare top and bottom, overheads, a DI and its amp. Ctrl+click the other tracks' names, then right-click the one to line them up to (often the overheads, or the close mic) and pick <i>Phase Align</i>. Each track's time offset and polarity are measured and set on its <b>&Oslash;</b> and delay (mixer I/O) -- you can still change them by hand, and one Undo puts them all back. A track with too little in common with the reference is left alone, and the window says so.</li>
+<li><b>Align to Guide</b> (a clip's right-click menu): a double, a backing vocal or a doubled guitar part matched to the timing of a guide track -- every syllable or note lands with the lead. <i>Tightness</i> 100 / 75 / 50 % (less sounds more natural). The result is <b>warp markers</b> on the clip, so any moment can still be dragged; the clip's Warp menu clears them.</li>
+<li><b>Quantize Together</b> (track menu &gt; <i>Align</i>): quantize a multi-mic drum recording to the grid as one -- the hits are found in all the picked tracks together and every track is warped the same way, so the mics stay in phase with each other (quantizing each track on its own would smear the kit). 100 % or 50 %.</li>
+</ul></li>
+<li><b>Clip processing</b> (a clip's right-click menu &gt; <i>Process</i>): <b>Reverse</b>; <b>Normalize</b> (the clip's loudest peak to -0.1 dB, or -6 dB) and <b>Clip Gain</b> by a typed amount; <b>Transpose</b> by semitones and cents with the timing kept; <b>Stretch</b> to the time selection's length or by a percentage with the pitch kept. All undoable, and the audio file is never changed.</li>
+<li><b>Snap Edits to Zero Crossings</b> (Edit menu): splits land where the wave crosses zero (within 10 ms), so cuts never click.</li>
+<li><b>Pin tracks and spacers</b> (a track's right-click menu): a pinned track stays at the top of the Edit window while the others scroll under it (Pro Tools' Track Pin); <i>Spacer Below</i> leaves a gap under a track to set groups apart.</li>
+<li><b>Rename Clips</b> (Edit menu): a new name with # for a number, and/or find and replace, on the clips of the picked tracks (or every clip) -- and optionally their audio files too, so the session folder reads like the session (files shared with other clips, warped ones and ones outside the session folder are left; renaming files can't be undone).</li>
+</ul>
+
+<h2 id="midi">MIDI</h2>
+<p>Double-click a MIDI clip for the editor. It opens <b>docked under the tracks</b> (so do the <b>Pitch Editor</b> and <b>Spectral Edit</b>, from a clip's right-click menu or the Edit menu): drag its title strip to make it taller, <b>Float</b> moves it to its own window, and View &gt; Dock Editors under the Tracks turns docking off. In it: Grab and Pencil tools, quantize (strength, swing, groove), velocity lane, controller lanes (mod wheel, sustain, pitch bend...), step input, an event list, and the <b>Ops</b> menu (or right-click the grid) for velocity, legato, transpose and fit-to-scale.</p>
+<ul>
+<li>The <b>Key</b> box shades the notes outside a scale. The info line names the chord you've selected.</li>
+<li><b>Export MIDI File</b> (<span class="menu">File &gt; Export MIDI File...</span>): writes a standard MIDI file (type 1) with one track per MIDI track, plus the tempo changes, time signatures and markers. Select tracks first to export only those. Muted clips are left out.</li>
+<li>On drum tracks every row is named for its drum.</li>
+<li>Right-click a MIDI clip for <b>Score</b> (notation) and the <b>Step Sequencer</b>. <span class="menu">Edit &gt; Score</span> opens the selected clip's score too, and can be given a key in <span class="menu">View &gt; Actions &amp; Shortcuts</span>.</li>
+<li><b>MPE</b> (Seaboard, Linnstrument, Osmose, Continuum...): <span class="menu">Options &gt; MPE Controllers</span> marks which MIDI inputs send MPE (known ones are found for you). What they play records each note's own pitch bend, pressure and slide, and plays back that way. In the MIDI editor, the bottom lane's menu has <b>Note Pitch Bend</b>, <b>Note Pressure</b> and <b>Note Slide</b>: each note's own curve under it -- draw with the Pencil (into the selected notes if any are selected), Grab adds or drags a point, Alt+click removes one. The bend lane fits itself to the notes (+/- 2 semitones up to 48; <i>Bend Range</i> in the menu for more room).</li>
+<li><b>Score export</b>: <span class="menu">File &gt; Export Score (PDF / MusicXML)</span> writes the whole session -- a grand staff for each track with MIDI, from bar 1 -- as a printable PDF, or as MusicXML to open in MuseScore, Sibelius, Dorico or Finale. A clip's Score window exports just that clip (Export &gt; PNG, PDF or MusicXML).</li>
+<li><span class="menu">Options &gt; MIDI Recording</span>: merge or replace, and input quantize.</li>
+<li><b>Song key</b>: the Chords ruler's name shows the song's key -- click it (or Track &gt; Song Key, or the transport's Key button on a wide window) to pick a key and scale (major, minor, the modes, pentatonics, blues...) or <i>Detect from the MIDI in the Song</i>. The MIDI editor shades notes outside it; its Ops menu has <i>Snap New Notes to Key</i> (drawn and dragged notes land on the key's notes) and <i>Fit to the Song Key</i>.</li>
+<li><b>Transpose Song</b> (Track menu): the whole song -- or the clips starting in the time selection -- up or down by semitones in one undo step. MIDI moves (drum tracks stay put), the Chord track and the song key follow, and audio clips can be pitch-shifted too.</li>
+<li><b>Chord Pads</b> (View &gt; Chord Pads): the key's chords as pads -- triads on top, sevenths below. Click one, or press 1-7 (Shift for the sevenths), to hear it on the selected track's instrument. With <i>Write to Chord Track</i> on, each pad you play goes into the Chord track at the playhead and the playhead moves on a bar -- so the Bass and Keyboard Players follow the progression you just tried out.</li>
+<li><b>Chord Trigger</b> (Insert &gt; MIDI FX): every note becomes a chord -- the key's chord on that note, or a fixed type (major, minor, 7ths, sus, power...) -- with inversion, spread, octave and strum.</li>
+<li><b>Note Chance</b> (the MIDI editor's bottom lane &gt; Note Chance): each note's chance of playing, 0-100 %, drawn like velocity. It's decided again on every pass, so a looped hi-hat varies each time round.</li>
+<li><b>Articulations</b> (bottom lane &gt; Articulation): for orchestral and other sample libraries -- pick legato, staccato, pizzicato... per note, and the right keyswitch (or controller, or program change) is sent just before it. The lane's menu has <i>Articulation Set</i> for the track, with presets (strings, brass, guitar) or your own.</li>
+<li><b>Transform</b> (MIDI editor Ops &gt; Transform): find notes by rule -- pitch, velocity, length, on or off the beat, downbeats -- and do one thing to them all: select, delete, set or change velocity, randomise it, transpose, change length, set their chance. Presets for the usual jobs (delete tiny notes, offbeats softer, ghost notes at 50 %...).</li>
+<li><b>Microtuner</b> (Insert &gt; MIDI FX): play an instrument in another tuning -- just intonation, Pythagorean, meantone, Werckmeister III, quarter tones, 19 equal, maqam Rast, or any Scala (.scl) file. Each note goes out on its own channel with its own pitch bend, so switch the synth to MPE (Surge XT, Vital...) and match its bend range.</li>
+<li><b>Score editing</b>: in a clip's Score window, click a staff to add a note of the chosen length (Shift or # for a sharp), drag a note up or down by lines and spaces, Alt+click or Delete removes it. The MIDI editor follows.</li>
+</ul>
+
+<h2 id="batch3">Modulation, aliases, versions, capture</h2>
+<ul>
+<li><b>Modulators</b> (<span class="menu">Window &gt; Modulators</span>): an LFO, step sequence, envelope follower or random source on the selected track, moving any parameters you assign -- a filter's cutoff, a fader, a plugin's mix -- by -100 to +100 %, without drawing automation.</li>
+<li><b>Automation items</b> (the lane menu on a track's view button, while a lane shows automation): save a stretch of automation as a named item and stamp it again over the time selection, or stamp a ready-made shape -- sine, triangle, ramps, square, S-curve -- at a cycle length and depth, repeated to fill it.</li>
+<li><b>Clip aliases</b> (clip menu &gt; <i>Duplicate as Alias</i>): copies that stay the same -- edit the notes, gain or fades in any one and the others follow. Aliases show a &#8644; mark; <i>Make Independent</i> lets one go its own way.</li>
+<li><b>Arranger alternatives</b> (right-click a section on the Arrange ruler): <i>Save the Music as an Alternative</i> keeps the section's music aside under a name; try something else, then <i>Swap In an Alternative</i> -- what was there becomes an alternative itself.</li>
+<li><b>Follow actions</b> (Live Loops: right-click a cell): what plays after a loop has played a number of times or beats -- the next, previous, first, a random loop, round robin, stop, or back to the arrangement.</li>
+<li><b>Versions</b> (<span class="menu">File &gt; Save Version</span>): keeps the session as it is now under a name, beside it, without leaving the one you're in; <span class="menu">File &gt; Versions</span> opens one in a tab.</li>
+<li><b>Synth Player</b> (New Tracks &gt; Synth Player): pads, arps and synth basses that follow the Chord track, on the built-in 4OSC synth.</li>
+<li><b>Capture Recording</b> (<kbd>Shift</kbd>+<kbd>R</kbd>): keeps what you just played, even when you weren't recording -- the last 30 seconds of every MIDI input, and of the audio inputs of record-armed tracks, become clips where they were played.</li>
+<li><b>Recording a track's output</b> (resampling): a track's input menu lists the other tracks under <i>Track Outputs</i> -- arm and record to print what that track plays, plugins and all.</li>
+</ul>
+
+<h2 id="listening">Listening tools</h2>
+<ul>
+<li><b>Key and chords from audio</b> (right-click an audio clip &gt; <i>Analyze</i>): <i>Detect Key</i> names the clip's key (and how sure it is) and can make it the song's key; <i>Detect Chords to the Chord Track</i> writes the chords it plays, a bar or a beat at a time, onto the Chords ruler -- then a Bass or Keyboard Player can play along.</li>
+<li><b>Sample keys</b>: the media browser's info line shows a sample's key (worked out the first time you select it).</li>
+<li><b>Split into 6 Stems</b> (audio clip menu): drums, bass, guitar, piano, other and vocals, each on its own track. The six-stem model (136 MB) downloads the first time. Its piano stem is the least clean of the six.</li>
+<li><b>Transcribe</b> (audio clip menu): what's said or sung in the clip, word by word (Whisper, offline, 99 languages; a 148 MB model, once). The Transcript window lists the phrases -- click one to go there -- and can copy the text, add a marker per phrase, or split the clip into a clip per word with the gaps taken out. <i>Show Transcript</i> opens it again later.</li>
+</ul>
+
+<h2 id="exchange">Working with other studios and gear</h2>
+<ul>
+<li><b>Export DAWproject</b> (<span class="menu">File</span>): a .dawproject for Studio One, Cubase, Bitwig and other DAWs that read it -- tempo and its changes, time signature, markers, every track's name, colour, volume, pan, mute and solo, its audio clips (and fades) and MIDI notes. Plugins aren't carried (each DAW has its own); tracks inside stacks come out as plain tracks.</li>
+<li><b>AAF</b> (<span class="menu">File &gt; Export AAF / Import AAF</span>): the format post-production uses between Pro Tools, Media Composer, Nuendo, Premiere and Resolve. Export: every audio track with its clips where they sit, the audio linked where it is (send the Audio Files folder with it); clip gain, fades and plugins aren't carried. Import: the sequence's audio tracks as new tracks -- linked audio found where the AAF says or beside it, embedded audio written into the session's Audio Files.</li>
+<li><b>Ableton Link</b> (<span class="menu">Transport &gt; Ableton Link</span>): in time with Live, Bitwig, Traktor, phone apps and anything else on the network that has Link -- one tempo for all (change it in any of them), bars lined up, and with <i>Start / Stop Sync</i> play in one starts them all.</li>
+<li><b>MIDI Sync In</b> (<span class="menu">Options</span>): follow another machine's MIDI Clock (tempo, start, stop, song position), chase its MIDI Timecode, or take MMC transport commands from it. Pick the input for each; it's remembered.</li>
+<li><b>OSC Control</b> (<span class="menu">Options</span>): TouchOSC, Open Stage Control and other OSC apps run the transport, every track's fader, pan, mute, solo and record arm, and any action (<code>/action saveVersion</code>). Feedback goes back to the app. Addresses: <code>/play /stop /record /start /loop /click /time /marker /tempo /track/N/volume (0-1) /track/N/volume/db /track/N/pan /track/N/mute /track/N/solo /track/N/recarm /track/N/select /master/volume /action/ID</code>.</li>
+<li><b>Album Assembly</b> (<span class="menu">File</span>): the album's masters in order with the gap before each (0 to run into the next), titles, performers, ISRCs and the album's UPC/EAN; the running times against the CD's 79:57. <i>Export CD Image</i> writes a CUE sheet with its BIN (Red Book: 44.1 kHz, 16-bit, dithered) that any CD burner takes, and a WAV per song. The DDP master for a pressing plant is written beside it (see below).</li>
+<li><b>Batch Convert Files</b> (<span class="menu">File</span>): many files at once to WAV, AIFF, FLAC, Ogg, MP3 or AAC, at another sample rate, bit depth or channel count, optionally normalized. Drop files or folders on the list; the new files go in a "Converted" folder beside each one, never over anything.</li>
+<li><b>Talkback</b> (the Mix window's master strip, <b>TALK</b>): hold it and your talkback mic goes to every cue (headphone) mix while the speakers dim. Right-click TALK to pick the mic (a "Talkback" track is made: it's never in the main mix or a bounce) or latch it on. Needs at least one cue mix (Window &gt; Cue Mixes).</li>
+</ul>
+
+<h2 id="more">Generators, voices, the assistant, surround</h2>
+<ul>
+<li><b>Generate</b> (right-click a MIDI clip): ideas written into the clip in the song's key, following the Chord track -- a <i>Melody</i> (a motif that comes back varied; Density and Steps / leaps to taste), a <i>Rhythm</i> (Euclidean: so many hits spread over the bar), a <i>Drum Groove</i>, <i>Chords</i> (a progression onto the Chord track, played as chords) or an <i>Arpeggio</i>. <i>New Idea</i> tries another; each Generate is one undo step.</li>
+<li><b>Sing Lyrics</b> (right-click a MIDI clip): type the words, a word per note (hyphens split a word over notes, + holds the last vowel), pick a Windows voice, and the melody is sung onto a new audio track. Guide-vocal quality -- for ideas and toplines, not a finished lead.</li>
+<li><b>Assistant</b> (<span class="menu">Window &gt; Assistant</span>): ask in plain words -- "turn the drums down 3 dB and pan the guitars apart", "add four tracks called Vox 1 to 4", "what key is this in?" -- and Claude does it in the session; Edit &gt; Undo takes each change back. It needs your own Anthropic API key (Settings in the window; usage is billed to it), and the internet. It never quits, closes or cleans up.</li>
+<li><b>Print Master Output</b> (<span class="menu">Transport</span>): arm it and the next time you play, everything you hear -- after the master plugins and fader -- is recorded; stop, and it's on a muted "Master Print" track.</li>
+<li><b>Ambisonics</b>: <span class="menu">Window &gt; Dolby Atmos &gt; Export Ambisonics</span> writes the mix as AmbiX (1st order for YouTube 360 and most VR players, 2nd or 3rd for more precision), every bed channel and object where it sits. <span class="menu">File &gt; Import Ambisonics</span> brings an AmbiX recording in decoded for headphones, facing the way you choose.</li>
+<li><b>DDP</b>: Album Assembly's Export CD Image now also writes the DDP 2.00 master for the plant (with its MD5 and CRC checksum files) beside the CUE/BIN. Check it in a DDP player before sending.</li>
+</ul>
+
+<h2 id="mix">Mixing</h2>
+<ul>
+<li><b>ToneMatic Repair</b> (Plugin Browser &gt; Utility): removes clicks and pops and rebuilds clipped peaks while it plays. <b>De-click</b> sets how sensitive it is, <b>DE-CLIP</b> turns peak repair on, <b>Clip Level</b> is where clipping starts ("Auto" finds it), and <b>LISTEN</b> plays only what is taken out. The display counts the clicks and peaks fixed. To fix a clip for good, right-click it and choose <b>Repair Clicks and Clipping...</b>: this writes a repaired copy of its audio file (the original is kept) and can be undone.</li>
+<li><b>Edit / Mix / Master</b> buttons (top right) switch windows; <kbd>Ctrl</kbd>+<kbd>=</kbd> shows Edit, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>=</kbd> shows Mix.</li>
+<li><b>HIDE EQ / COMP</b> (the bar over each strip's EQ and compressor) folds them away on every strip so the faders get the room; <b>SHOW EQ / COMP</b> brings them back. The same as View &gt; Mix Window Views &gt; Console. In a window too short for both them and the faders (a laptop screen), they fold away by themselves ("EQ / COMP: NO ROOM") and come back when it's taller. Likewise the Edit window's Tracks list and Inspector step aside when they'd leave the clips too little room.</li>
+<li><b>Track headers</b> (Edit window): delete a track from its right-click menu (Delete Track). On tall tracks the <b>Comments</b> box appears once a track has a comment (Comments... on its menu adds one). A clip's gain label shows only when its gain isn't 0 dB, or while the mouse is over the clip (drag the label up or down to change it).</li>
+<li><b>Mix window on a second screen</b>: View &gt; Mix Window in Its Own Window moves the mixer into a window of its own; close it to bring it back.</li>
+<li><b>Channel strips</b>: click a strip (or its name) to select the track, <kbd>Ctrl</kbd>+click to add one; the Edit window and the Inspector follow. Each strip has <b>R I S M</b> (record, input monitoring, solo, mute), its <b>automation mode</b> (Read / Touch / Latch / Write) and its track number. Under the fader: its level, and the <b>highest peak</b> since you last clicked it (red if it went over 0 dB).</li>
+<li><b>Insert slots</b>: five to start, and one more empty slot appears whenever they fill, up to ten.</li>
+<li><b>Stereo width and dual pan</b>: the bar under each pan knob sets the width (0% mono, 100% as recorded, 200% wider; double-click for 100%) and the knob places it. Right-click the pan knob (or Track &gt; Dual Pan) for a knob per side, as Pro Tools has on stereo tracks. The Inspector shows the width too, and the width and both dual-pan knobs can be automated (the track's view menu in the Edit window: Stereo Width / Left Pan / Right Pan automation).</li>
+<li><b>Built-in plugins look like the gear they are</b>: the Compressor, EQ, Reverb, Delay, Doubler and Mastering are rack units, and the Chorus, Phaser, Filter, Pitch Shifter and Tuner are stomp boxes. Drag a knob up or down (<kbd>Shift</kbd> for fine), double-click it to reset, or use the mouse wheel. Hover over a knob to see its value. On a pedal, the footswitch bypasses it and the red LED shows it's on. The screens show what the plugin is doing: the EQ curve (drag its points), the compressor's gain reduction on the VU, the delay's echoes, the tuner's note.</li>
+<li><b>The plugin window's chain</b>: beside every insert's window is the track's chain (the <b>Chain</b> button shows or hides it). Untick a plugin to bypass it; drag a name up or down to reorder; click a name to show that plugin in the same window. <kbd>Ctrl</kbd>+click and <kbd>Shift</kbd>+click pick several (drag them together, <kbd>Delete</kbd> removes them). Under the list: <b>Add</b> (after the picked one), <b>Replace</b>, <b>Remove</b>, <b>Clear</b>. The <b>FX</b>, <b>Edit</b> and <b>Options</b> menus over the list work as Reaper's: Add / Replace FX, Add FX Chain (your saved chains), Save FX Chain, <b>Save Chain as Default for New Tracks</b>, Copy / Cut / Paste (to any track), Remove All, Bypass, <b>Rename FX Instance</b> (<kbd>F2</kbd> or double-click a name), Auto-float New FX Windows. A track can hold as many plugins as you like; the list scrolls. <b>A</b> auditions one plugin alone -- every other insert on the track is bypassed so you hear just that one; press another plugin's A to move the audition to it, or the same A again to put everything back as it was. <b>Bypass</b> (top right) bypasses the plugin you're looking at; the rack units also have an <b>IN</b> switch, the pedals a footswitch, the Airwindows boxes an IN / OUT toggle.</li>
+<li><b>Plugin Browser</b>: drag down the names to pick several (or <kbd>Ctrl</kbd> / <kbd>Shift</kbd>+click) and Insert adds them all in order. Folders by Type, Vendor, Collection and Format. Its <b>FX</b> menu renames a plugin (how it shows there, <kbd>F2</kbd>) and scans for new plugins (<kbd>F5</kbd>); <b>Options</b> chooses which folders show, the format before each name, one copy of a plugin that's in several formats, panes side by side or stacked, and how the search box behaves. It opens as you left it.</li>
+<li><b>Inserts</b>: click a slot for the plugin browser (search, favourites, categories). Plugins that crash can run in <b>Safe Mode</b>, in their own process.</li>
+<li><b>A plugin's window</b>: across the top, <b>Presets</b> with <b>&lt; &gt;</b> to step through them; <b>A / B</b> to compare two settings (B starts as a copy of A; <b>A &gt; B</b> copies the one you hear to the other); <b>SC</b> picks its sidechain input when it takes one; its latency shows when it has any; and Bypass.</li>
+<li><b>Plugin Browser extras</b>: right-click a plugin (or the FX menu) to put it in <b>your own folders</b> (Add to Folder &gt; New Folder...), or to <b>Hide</b> plugins you never use (they move to Hidden). Drag plugins sideways out of the list onto a track in the Edit window or a strip in the Mix window to insert them there.</li>
+<li><b>Plugin formats</b>: VST3, <b>CLAP</b> and LV2 (and the built-ins). CLAP plugins are found in the standard CLAP folders (<code>C:\Program Files\Common Files\CLAP</code>) when you scan (<span class="menu">Window &gt; Plugin Manager</span>); they save, automate, play MIDI, show their own window and can run in Safe Mode like any other.</li>
+<li><b>Sends and aux tracks</b>, groups (fader, mute, solo, edit), <b>VCA</b> faders.</li>
+<li><b>Track stacks</b> (Logic's stacks, Reaper's folders). Pick tracks by their names -- <kbd>Ctrl</kbd>+click adds or removes one, <kbd>Shift</kbd>+click picks a run -- then <span class="menu">Track &gt; New Summing Stack from Selected Tracks</span> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd>): the tracks play into one bus with its own inserts, fader and pan. <span class="menu">New Folder Stack</span> keeps each track's own output and gives the stack a VCA fader over them all, just to organise. <b>Drag and drop</b> (by a track's name or header): drop a track <b>on the middle of another track</b> to make a new summing stack of the two, or -- if that track is already in a stack -- to add it to that stack; drop it on a stack's name to put it in; drop it on the top or bottom edge of a track to place it above or below (between a stack's tracks is inside the stack, outside them is out of it). A label by the pointer says what the drop will do. Several picked tracks drag together. Tracks in a stack are indented under it on a rail in the stack's colour; the triangle folds it away; stacks can hold stacks. The same commands are on a track's right-click menu.</li>
+<li><b>Stack routing</b>: tracks in a summing stack play into it automatically (their output reads "&gt; Stack 1"). A summing stack plays into the Master; change that with its header's right-click <span class="menu">Output</span> (or its mixer strip's output): another track (a drum bus, a reverb), or No Output -- the header then shows where it goes. A track inside a stack can also go somewhere else while staying in the stack (Reaper's "send to parent" off): pick anything but <span class="menu">Into Stack 1 (summed)</span> in its output menu; its branch in the tree turns faint. Moving a track into or out of a stack makes it summed again.</li>
+<li><b>Routing Matrix</b> (<span class="menu">View &gt; Routing Matrix</span>, <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>R</kbd>; Reaper's routing matrix): every track and summing stack down the side, every place its sound can go across the top -- into its stack, the Master, each track, nowhere. A blue dot is where a row's output goes; click another cell to move it there. Right-click (or <kbd>Alt</kbd>+click) a track's cell to add or remove a <b>send</b> to it (an "S"). Hatched cells would feed a track back into itself and can't be picked. Everything it does is one undo step each, and it follows changes made elsewhere.</li>
+<li><b>Automation</b>: Read / Touch / Latch / Write per track.</li>
+<li><b>Mix snapshots</b> (A-E) under the Track menu to compare mixes.</li>
+<li>The <b>CPU</b> readout in the transport shows the load. Near the top, raise the buffer size or freeze heavy tracks. Red <b>DROPS</b> counts audio glitches; click to reset.</li>
+<li><b>Polarity and track delay</b> (PT's Ø and Time Adjuster): each mixer strip's I/O section has a <b>Ø</b> button that flips the track's polarity, and beside it the track delay -- click it and type a time from -100 to +100 ms (or samples, e.g. "-32 smp"). Use them to line up two mics on one source: kick in and out, snare top and bottom, a DI and its amp. Earlier than zero works too (delay compensation plays the track early). Both are also on a track's right-click menu, and each change is one undo step.</li>
+<li><b>Monitor controls</b> (top of the Mix window's master strip): <b>MONO</b> sums left and right (at -6 dB) to check the mix in mono, <b>DIM</b> drops 20 dB to talk over it, <b>CUT</b> silences the speakers, <b>L</b> / <b>R</b> play just one side in both speakers. They change only what you hear -- never a bounce, export, freeze or bounce in place -- and like a hardware monitor box they belong to the room, not the session (they're off each time ToneMatic starts). "MONITOR (ON)" lights while any is on. Each is also an action (Monitor: Mono, Dim...) to give a key or a pie-menu slice.</li>
+</ul>
+
+<h2 id="master">Mastering &amp; export</h2>
+<ul>
+<li>The <b>Master</b> window has loudness (LUFS), true peak and phase meters, and the <b>Mastering Assistant</b>.</li>
+<li><b>Mastering Assistant</b>: choose where the song is going and press <b>Analyse</b>. It measures your mix in ten bands and corrects its balance with a matching EQ, then each sound adds its own character: its tone, how the three-band glue works (Punchy lets the drums through), the saturation (clean, tape, tube or transistor) and the sparkle (Excite). A true-peak limiter keeps it under the ceiling. It masters the song straight away; press <b>Play</b> and click the sounds (Balanced, Warm, Bright, Punchy, Loud, Gentle), the Intensity or the target, and you hear each change as it plays. <b>Compare</b> plays the original at the same loudness. <b>Match Loudness</b> then sets the level exactly on the target; <b>Fine-tune</b> opens every control; <b>Remove</b> puts the mix back as it was.</li>
+<li><b>Dynamics (PLR)</b>: true peak above the integrated loudness. Under about 6 dB a master is squashed; streaming services favour more. Beside it, the <b>overs</b>: how many times the output went above the target's ceiling since Reset.</li>
+<li><b>Spectrum</b>: the live analyser, plus a grey <b>peak hold</b>, your mix's <b>average</b> (green, dashed) and, with a reference loaded, the <b>reference's average</b> (gold), moved to your mix's level so only the tone differs.</li>
+<li><b>Report</b>: copy the loudness report, or save it as a text file (target, integrated, max short-term and momentary, true peak, range, PLR, overs, and the reference's loudness).</li>
+<li>The transport's <b>LUFS</b> readout turns green within 1 LU of the streaming target.</li>
+<li><span class="menu">File &gt; Export</span>: WAV, AIFF, FLAC, Ogg. Mix, stems, the selection, or one file per marker region. Normalise or bring it to a loudness target. Add exports to a queue and render them together.</li>
+<li><b>16-bit</b> exports are <b>dithered</b> by default, so quiet endings fade cleanly. Choose "16-bit (no dither)" if you dither in a mastering plugin.</li>
+<li><b>Music videos</b>: <span class="menu">File &gt; Export Video</span> makes an MP4 (H.264 video, AAC audio): the mix on the session's video (File &gt; Import Video; it stays lined up where the video sits), or the whole song on a picture such as your cover art -- ready for YouTube and the like.</li>
+<li><b>MP3 and AAC</b>: File &gt; Export also writes MP3 (320 kbit/s) and AAC (.m4a, 192 kbit/s), with Windows' own encoders -- for sharing demos straight from the session.</li>
+</ul>
+
+<h2 id="atmos">Dolby Atmos</h2>
+<p><span class="menu">Window &gt; Dolby Atmos</span> turns a session into an Atmos mix: a <b>7.1.2 bed</b> plus <b>objects</b>.</p>
+<ul>
+<li>Give each track a role: part of the bed (front L/R, centre, LFE, side or rear surrounds, the top pair), an <b>Object</b>, or left out.</li>
+<li>An object gets a <b>3D Panner</b>. Drag it in the room views (above and from the side) or in the panner itself, and automate it to make it move.</li>
+<li>With <b>Atmos mix on</b> you hear every object where it is, on headphones (binaural).</li>
+<li><b>Export ADM BWF</b> writes the Atmos master: one 48 kHz / 24-bit WAV with the bed and each object on its own channel, plus the positions (ADM metadata, ITU-R BS.2076). Open it in the Dolby Atmos Renderer or an Atmos-capable DAW. A stereo track becomes two objects.</li>
+<li><b>Export 7.1.4</b> renders the mix to twelve speakers. <b>Export Binaural</b> gives the headphone mix as a stereo file.</li>
+<li><b>Import ADM</b> opens an Atmos master (from ToneMatic or another DAW). The bed becomes tracks, and each object becomes a track with its moves as automation.</li>
+</ul>
+
+<h2 id="sessions">Sessions, tabs, import</h2>
+<ul>
+<li><b>Open Project from Another DAW</b>: Pro Tools, Logic, Reaper, Ableton Live, Cubase, Studio One, FL Studio, energyXT and DAWproject. Drum tracks come in on the recorded Drum Kit.</li>
+<li><b>Import Session Data</b> (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>I</kbd>): tick tracks from another session or project to bring in, with their plugins and settings. Copy their audio into this session if you like.</li>
+<li><b>Tabs</b>: <span class="menu">File &gt; Open Session in New Tab</span>. Switch with the tab strip or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>PageDown</kbd>/<kbd>PageUp</kbd>; right-click a tab to close it.</li>
+<li><b>Subprojects</b>: <span class="menu">Track &gt; Insert Session as Subproject</span> puts another session in as one clip. Double-click it to work on it in a tab; when you save it and come back, the clip updates.</li>
+<li><b>Templates</b> for new sessions and tracks.</li>
+<li><b>Clean Up Session</b> (<span class="menu">File &gt; Clean Up Session</span>; PT's Compact, Reaper's "Clean project directory"): lists the files in the session's <i>Audio Files</i> folder that nothing uses any more -- old takes, deleted clips, abandoned imports -- with their sizes, and moves them to the <b>Recycle Bin</b> (so nothing is lost for good). A file counts as used if this session uses it anywhere (clips, playlists, take folders, samplers...) or if any other session saved in the same folder does. Bounced Files and backups are never touched.</li>
+<li><b>Timecode</b>: right-click the counter for Timecode (hours:minutes:seconds:frames) and Timecode Settings -- the frame rate (23.976 to 60, with 29.97 and 59.94 drop-frame) and the timecode the session starts at (01:00:00:00 by default).</li>
+</ul>
+
+<h2 id="custom">Making it yours</h2>
+<ul>
+<li><span class="menu">View &gt; Interface Size</span>: 75-200 % (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>=</kbd> / <kbd>-</kbd>).</li>
+<li><b>Language</b> (<span class="menu">Options &gt; Language</span>): English, Español or Bahasa Indonesia: the menus, buttons, labels, lists and tooltips in every window change at once. Longer messages and the hardware-style plugin panels stay in English for now. To add a language, use <b>Open Languages Folder</b> and put a JUCE translation file there (lines like <code>"Save Session" = "..."</code>). <code>ToneMatic --write-translation-template &lt;file&gt;</code> lists every menu text, and <code>tools/ui-strings.py</code> (in the source) lists the button, label and tooltip texts.</li>
+<li><b>Screen readers</b> (Narrator, NVDA, JAWS): the buttons, faders, knobs, lists and text fields have names that screen readers read out, and the plugin knobs and buttons work from the keyboard (<kbd>Tab</kbd> to one, then arrow keys, <kbd>Home</kbd>/<kbd>End</kbd>, or <kbd>Space</kbd>). Clips on the timeline are read too: each one's name, where it starts and ends, its length and whether it's muted. Activating a clip selects it and moves the playhead to it, and the screen reader's context-menu command opens its menu.</li>
+<li><b>Updates</b> (<span class="menu">Help &gt; Check for Updates...</span>): looks for a newer version on the <a href="https://github.com/atij666studio/Tonematic/releases">ToneMatic downloads page</a> and offers to download it. With <i>Check for Updates Automatically</i> ticked, it looks once a day when ToneMatic starts. Your sessions and settings are not changed.</li>
+<li><b>Themes</b> (<span class="menu">View &gt; Theme</span>): Pro Tools, Logic Pro, Cubase, Reaper, Midnight, ToneMatic Mono and SoundCraft. A theme is more than colours. It sets how buttons, faders, knobs, meters and clips are drawn, the font, and parts of the layout. For example, the Pro Tools theme puts the mixer inserts at the top of each strip, Logic and Cubase order the track buttons M S R I, and Reaper and Cubase put the transport along the bottom. The built-in looks are drawn in the spirit of each DAW, not copied from it.</li>
+<li><b>Theme Editor</b> (<span class="menu">View &gt; Theme &gt; Theme Editor...</span>): make your own theme, as in Reaper. Pick a theme and change anything: every colour (click a swatch), the buttons (flat, raised or glossy), how round the corners are, the faders, knobs, meters and clips, the font, and the layout options. Each change shows on the whole app straight away. Changing a built-in theme makes a copy of your own; <b>Save</b> keeps it. Themes are <code>.tonematic-theme</code> files in <code>%APPDATA%\Tonematic\Themes</code>: <b>Export</b> one to share it, <b>Import</b> one someone sent you.</li>
+<li>Which toolbar items show, and toolbar and transport on one row.</li>
+<li><b>Window layouts</b>: <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>1</kbd>-<kbd>5</kbd> store, <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>1</kbd>-<kbd>5</kbd> recall.</li>
+<li><span class="menu">Help &gt; Keyboard Shortcuts</span>: every action, searchable, with its keys. Change any key there, or build <b>custom actions</b> (several actions in one) and run <b>Lua scripts</b> (<span class="menu">Options &gt; Scripts</span>). Scripts can drive tracks, the transport, plugins (add, remove, bypass, audition, set parameters, load chains), markers and clips; the full list is at the top of <code>src/Scripting.h</code>.</li>
+<li><b>Script FX</b> (Reaper's JS effects, in Lua): an effect you write yourself. Insert <b>ToneMatic Script FX</b>, click <b>Edit Script...</b>, change it and press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> -- it plays at once. A script declares its knobs (<code>sliders</code>) and a <code>sample(l, r)</code> function that returns each sample changed; <b>Save to File...</b> puts it in the Effects folder, and from then on it's in the Plugin Browser under <i>Script FX</i>. Six examples come with it (Gain and Pan, Tremolo, Lowpass, Bitcrusher, Stereo Width, Soft Clip). A script with a mistake stops and lets the sound through; its panel says what's wrong.</li>
+<li><b>Pie menus</b> (Bitwig's, Blender's): <b>hold <kbd>Q</kbd></b> and a ring of eight commands opens round the pointer -- move toward one and let go to run it, without looking. A quick tap leaves the ring open to click (<kbd>Esc</kbd> or a click outside closes it); <span class="menu">View &gt; Pie Menu</span> opens it too. In the Edit window it holds the tools and modes (the ones in use are lit), in the Mix window the mixer's commands. <b>Right-click a slice</b> to put any command from the action list there, or reset the ring. The key itself can be changed in <span class="menu">Actions &amp; Shortcuts</span> ("Pie Menu").</li>
+</ul>
+
+<h2 id="remote">Remote &amp; controllers</h2>
+<ul>
+<li><span class="menu">Options &gt; Phone / Tablet Remote</span>: switch it on and open the address it shows in your phone's or tablet's browser (same Wi-Fi). You get the transport, counter, every track's mute / solo / record / volume, and the markers. Add it to the home screen to open it like an app.</li>
+<li><b>Control surfaces</b>: <span class="menu">Options &gt; Control Surface</span>, pick <b>Mackie Control</b> (most current controllers) or <b>HUI</b> (Pro Tools' protocol, for surfaces that only speak that) and the controller's MIDI in and out. Faders follow the Mix window's strips in order; bank / channel buttons move along them.</li>
+<li><b>MIDI Learn</b>: right-click a plugin control &gt; MIDI Learn, move a knob or fader on your controller, and it is mapped (<span class="menu">Window &gt; MIDI Learn Mappings</span> lists them).</li>
+<li><b>MIDI Sync Out</b> (<span class="menu">Options &gt; MIDI Sync Out</span>): keep a drum machine, sequencer, arpeggiator or pedal in time with the session. For each MIDI output tick <b>Clock</b> (tempo and song position, so it follows tempo changes and starts where you start) and/or <b>Timecode</b> (MTC, for video or another recorder). Ticking either switches the port on if it was off. The choice is kept with the device, for every session.</li>
+</ul>
+
+<h2 id="keys">Key shortcuts (the essentials)</h2>
+<table>
+<tr><td><kbd>Space</kbd></td><td>Play / stop</td><td><kbd>R</kbd> / <kbd>F12</kbd></td><td>Record</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Save</td><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>Undo</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>1</kbd></td><td>Floating transport</td><td><kbd>Tab</kbd></td><td>Next transient</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>D</kbd></td><td>Duplicate</td><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd></td><td>New Tracks</td></tr>
+<tr><td><kbd>F1</kbd>-<kbd>F4</kbd></td><td>Edit modes</td><td><kbd>F5</kbd>-<kbd>F10</kbd></td><td>Tools (F10 Smart)</td></tr>
+</table>
+<p>Everything else is in <span class="menu">Help &gt; Keyboard Shortcuts</span>.</p>
+
+<h2 id="trouble">When something's wrong</h2>
+<ul>
+<li><b>No sound</b>: <span class="menu">View &gt; Audio Settings</span>. Check the interface is selected and its outputs are on.</li>
+<li><b>Crackles</b>: watch the CPU readout. Raise the buffer size, or freeze heavy tracks.</li>
+<li><b>A plugin keeps crashing</b>: switch it to <b>Safe Mode</b> (its own process). ToneMatic offers this after a crash.</li>
+<li><b>Missing audio</b> after moving a session: <span class="menu">File &gt; Relink Missing Audio</span>.</li>
+<li><span class="menu">Help &gt; Open Settings Folder</span> opens where ToneMatic keeps its settings, sound library and kits.</li>
+</ul>
+</main>
+</body>
+</html>

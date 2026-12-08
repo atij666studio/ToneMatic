@@ -1,0 +1,80 @@
+diff --git a/modules/tracktion_engine/playback/graph/tracktion_ChannelRemappingNode.cpp b/modules/tracktion_engine/playback/graph/tracktion_ChannelRemappingNode.cpp
+index c782faf1ad4..820eeebe1e2 100644
+--- a/modules/tracktion_engine/playback/graph/tracktion_ChannelRemappingNode.cpp
++++ b/modules/tracktion_engine/playback/graph/tracktion_ChannelRemappingNode.cpp
+@@ -101,9 +101,13 @@ bool ChannelRemappingNode::isReadyToProcess()
+     return input->hasProcessed();
+ }
+ 
+-void ChannelRemappingNode::prepareToPlay (const tracktion::graph::PlaybackInitialisationInfo&)
++void ChannelRemappingNode::prepareToPlay (const tracktion::graph::PlaybackInitialisationInfo& info)
+ {
+-    // Nothing special needed - input handles its own preparation
++    // Input handles its own preparation. (Tonematic: room for the copy
++    // processExplicitMapping may need, so the audio thread needn't allocate.)
++    if (mode == Mode::ExplicitMapping)
++        inputCopy.resize ({ (choc::buffer::ChannelCount) std::max (1, input->getNodeProperties().numberOfChannels),
++                            (choc::buffer::FrameCount) std::max (1, info.blockSize) });
+ }
+ 
+ void ChannelRemappingNode::process (ProcessContext& pc)
+@@ -122,14 +126,45 @@ void ChannelRemappingNode::processExplicitMapping (ProcessContext& pc)
+     // Always pass through MIDI
+     pc.buffers.midi.copyFrom (inputBuffers.midi);
+ 
++    // Tonematic: the graph can hand this node its input's own buffer as its
++    // output (seen with a mono clip upmixed for a clip plugin). Adding the
++    // input onto itself then doubled it (+6 dB). Only in that case, remap
++    // from a copy of the input into a cleared output; otherwise keep the
++    // original behaviour of adding into the output as given.
++    auto source = inputBuffers.audio;
++    const auto numInputChannels = source.getNumChannels();
++
++    if (numInputChannels > 0 && pc.buffers.audio.getNumChannels() > 0)
++    {
++        const auto* in0 = &source.getSample (0, 0);
++        bool aliased = false;
++
++        for (choc::buffer::ChannelCount ch = 0; ch < pc.buffers.audio.getNumChannels(); ++ch)
++            aliased = aliased || &pc.buffers.audio.getSample (ch, 0) == in0;
++
++        if (aliased)
++        {
++            const auto numFrames = source.getNumFrames();
++
++            if (inputCopy.getNumFrames() < numFrames || inputCopy.getNumChannels() < numInputChannels)
++                inputCopy.resize ({ std::max (inputCopy.getNumChannels(), numInputChannels),
++                                    std::max (inputCopy.getNumFrames(), numFrames) });
++
++            auto copy = inputCopy.getStart (numFrames).getFirstChannels (numInputChannels);
++            choc::buffer::copy (copy, source);
++            source = copy;
++            pc.buffers.audio.clear();
++        }
++    }
++
+     // Remap audio channels - use add() to accumulate (allows multiple sources to one dest)
+     for (const auto& e : channelMap.entries)
+     {
+-        if (e.source < static_cast<int> (inputBuffers.audio.getNumChannels())
++        if (e.source < static_cast<int> (numInputChannels)
+             && e.dest < static_cast<int> (pc.buffers.audio.getNumChannels()))
+         {
+             auto destChan = pc.buffers.audio.getChannel (static_cast<choc::buffer::ChannelCount> (e.dest));
+-            auto srcChan = inputBuffers.audio.getChannel (static_cast<choc::buffer::ChannelCount> (e.source));
++            auto srcChan = source.getChannel (static_cast<choc::buffer::ChannelCount> (e.source));
+ 
+             if (e.gain == 1.0f)
+                 add (destChan, srcChan);
+diff --git a/modules/tracktion_engine/playback/graph/tracktion_ChannelRemappingNode.h b/modules/tracktion_engine/playback/graph/tracktion_ChannelRemappingNode.h
+index c5448d6ace7..f444827ccd4 100644
+--- a/modules/tracktion_engine/playback/graph/tracktion_ChannelRemappingNode.h
++++ b/modules/tracktion_engine/playback/graph/tracktion_ChannelRemappingNode.h
+@@ -83,6 +83,7 @@ private:
+ 
+     // Explicit mapping mode
+     ChannelMap channelMap;
++    choc::buffer::ChannelArrayBuffer<float> inputCopy; // Tonematic: see processExplicitMapping
+ 
+     // Processor passthrough mode
+     ChannelConfiguration inputChannelConfig;

@@ -1,0 +1,121 @@
+*******************************************************************************
+* RECENT CHANGES
+*******************************************************************************
+
+=== 1.0.37 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.36 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.35 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.34 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.33 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.32 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.31 ===
+* Added 'smooth' parameter that allows to adjust the smoothnes of the ALR knee.
+* Updated build scripts and dependencies.
+
+=== 1.0.30 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.29 ===
+* Optimized code for updated implementation of dspu::MeterGraph.
+* Added support of TruePeak oversampling modes.
+* Updated build scripts and dependencies.
+
+=== 1.0.28 ===
+* Added audio pre-mixing controls.
+* Updated build scripts and dependencies.
+
+=== 1.0.27 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.26 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.25 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.24 ===
+* Fixed compilation on modern compilers.
+* Updated build scripts and dependencies.
+
+=== 1.0.23 ===
+* Added support of sidechain passed by shared memory link.
+* Updated build scripts and dependencies.
+
+=== 1.0.22 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.21 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.20 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.19 ===
+* Updated build scripts and dependencies.
+* Added Fill color for input and gain reduction.
+
+=== 1.0.18 ===
+* Threshold markers are now editable.
+* Updated build scripts and dependencies.
+
+=== 1.0.17 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.16 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.15 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.14 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.13 ===
+* Significantly improved precision of oversampling functions.
+* Fixed bug in ALR function which could cause random audio scratches.
+* Updated build scripts and dependencies.
+
+=== 1.0.12 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.11 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.10 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.9 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.8 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.7 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.6 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.5 ===
+* Added german translations (contributed by Johannes Guenther).
+* Updated build scripts and dependencies.
+
+=== 1.0.4 ===
+* Updated dependencies and build scripts.
+* Updated build scripts and dependencies.
+
+=== 1.0.3 ===
+* Initial release.
+

@@ -1,0 +1,11 @@
+*build*/
+cmake-build*/
+
+.raddbg_project
+.focus-config
+.vscode/
+docs/
+.idea/
+Testing/
+
+.DS_Store

@@ -1,0 +1,16 @@
+{
+	"mb_expander": {
+		"description": "Dieses Plugin leistet eine Multibandexpansion des Eingangssignals. Eine flexible\nSidechain-steuerung ist verfügbar. Im Gegensatz zu anderen\nMultibandexpandern, stellt dieser Expander auch folgende Funktionen zur\nVerfügung: 'moderner' Operationsmodus, 'Sidechain Boost', 'Vorschau'-Option\nund bis zu 8 bearbeitbare Frequenzbänder.",
+		"name": "Multiband Expander"
+	},
+	"launcher": {
+		"mb_expander_lr": "LR",
+		"mb_expander_mono": "Mono",
+		"mb_expander_ms": "MS",
+		"mb_expander_stereo": "Stereo",
+		"sc_mb_expander_lr": "SC LR",
+		"sc_mb_expander_mono": "SC Mono",
+		"sc_mb_expander_ms": "SC MS",
+		"sc_mb_expander_stereo": "SC Stereo"
+	}
+}

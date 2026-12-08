@@ -1,0 +1,66 @@
+name: CI
+
+# Controls when the workflow will run
+on:
+  push:
+    branches:
+      - master
+    paths-ignore:
+      - "**.md"
+  pull_request:
+    paths-ignore:
+      - "**.md"
+
+# A workflow run is made up of one or more jobs that can run sequentially or in parallel
+jobs:
+  tests:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      max-parallel: 3
+      matrix:
+        os: [windows-latest]
+        cmake-version: [4.2.0]
+        include:
+          - os: windows-latest
+            cmake-generator: "Visual Studio 17 2022"
+            expected-msvc-arch: 64
+            expected-msvc-version: 1949 # Visual Studio 17 2022
+            expected-batch-filename: "vcvars64.bat"
+            expected-wrapper-filename: "vcvars64_wrapper.bat"
+            expected-platform-toolset-version: "14.3"
+
+    name: Tests on ${{ matrix.os }}
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        path: src
+
+    - name: Setup cmake
+      uses: lukka/get-cmake@bb2faa721a800324b726fec00f7c1ff7641964d1 # v4.2.0
+      with:
+        cmakeVersion: ${{ matrix.cmake-version }}
+
+    - name: Configure
+      if: matrix.os == 'windows-latest'
+      shell: powershell
+      run: |
+        cmake `
+          -G"${{ matrix.cmake-generator }}" `
+          -DEXPECTED_MSVC_ARCH:STRING=${{ matrix.expected-msvc-arch }} `
+          -DEXPECTED_MSVC_VERSION:STRING=${{ matrix.expected-msvc-version }} `
+          -DEXPECTED_BATCH_FILENAME:STRING=${{ matrix.expected-batch-filename }} `
+          -DEXPECTED_WRAPPER_FILENAME:STRING=${{ matrix.expected-wrapper-filename }} `
+          -DEXPECTED_PLATFORM_TOOLSET_VERSION:STRING=${{ matrix.expected-platform-toolset-version }} `
+          -S src/tests `
+          -B build
+
+    - name: Tests
+      run: |
+        ctest --test-dir build -C Release --output-on-failure --output-junit test-results.xml
+
+    - name: Publish Test Report
+      uses: mikepenz/action-junit-report@v5.6.2
+      if: success() || failure() # always run even if the previous step fails
+      with:
+        report_paths: 'build/test-results.xml'
+

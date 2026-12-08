@@ -1,0 +1,1 @@
+CLAP SDK 1.2.2 headers (https://github.com/free-audio/clap, tag 1.2.2), MIT. Only include/ is vendored.

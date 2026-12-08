@@ -1,0 +1,16 @@
+{
+	"dyna_processor": {
+		"description": "Dieses Plugin verarbeitet dynamisch das Eingangssignal. Die Sidechain\nkann flexibel konfiguriert werden. Verschiedene Varianten der\ndynamischen Verarbeitung sind: Kompressor, Limiter, Gate,\nExpander, eine Art Transient-Gestalter und, dank vieler \nMöglichkeiten der Kurvengestaltung, eine Menge mehr. Die dynamische\nBandbreite kann sogar in Sub-Bänder gespalten werden, die ihre jeweils eigenen \nAttack- und Releasezeiten zugewiesen bekommen können.",
+		"name": "Dynamics Processor"
+	},
+	"launcher": {
+		"dyna_processor_lr": "LR",
+		"dyna_processor_mono": "Mono",
+		"dyna_processor_ms": "MS",
+		"dyna_processor_stereo": "Stereo",
+		"sc_dyna_processor_lr": "SC LR",
+		"sc_dyna_processor_mono": "SC Mono",
+		"sc_dyna_processor_ms": "SC MS",
+		"sc_dyna_processor_stereo": "SC Stereo"
+	}
+}

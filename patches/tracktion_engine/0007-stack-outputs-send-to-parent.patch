@@ -1,0 +1,184 @@
+diff --git a/modules/tracktion_engine/model/tracks/tracktion_Track.h b/modules/tracktion_engine/model/tracks/tracktion_Track.h
+--- a/modules/tracktion_engine/model/tracks/tracktion_Track.h
++++ b/modules/tracktion_engine/model/tracks/tracktion_Track.h
+@@ -224,6 +224,12 @@
+     */
+     bool isPartOfSubmix() const;
+ 
++    /** Inside a submix folder but not playing into it (Reaper's "send to
++        parent" off): it plays through its own output instead, like a
++        top-level track, and isPartOfSubmix() is false for it. */
++    bool isExcludedFromParentSubmix() const;
++    void setExcludedFromParentSubmix (bool);
++
+     /** Returns the index of this track in a flat list of tracks contained in an Edit.
+         Useful for naming Tracks.
+     */
+diff --git a/modules/tracktion_engine/model/tracks/tracktion_Track.cpp b/modules/tracktion_engine/model/tracks/tracktion_Track.cpp
+--- a/modules/tracktion_engine/model/tracks/tracktion_Track.cpp
++++ b/modules/tracktion_engine/model/tracks/tracktion_Track.cpp
+@@ -201,8 +201,26 @@
+     return depth;
+ }
+ 
++static const juce::Identifier excludedFromSubmixProperty ("excludedFromSubmix");
++
++bool Track::isExcludedFromParentSubmix() const
++{
++    return state.getProperty (excludedFromSubmixProperty, false);
++}
++
++void Track::setExcludedFromParentSubmix (bool excluded)
++{
++    if (excluded)
++        state.setProperty (excludedFromSubmixProperty, true, &edit.getUndoManager());
++    else
++        state.removeProperty (excludedFromSubmixProperty, &edit.getUndoManager());
++}
++
+ bool Track::isPartOfSubmix() const
+ {
++    if (isExcludedFromParentSubmix())
++        return false;
++
+     for (auto p = getParentFolderTrack(); p != nullptr; p = p->getParentFolderTrack())
+         if (p->isSubmixFolder())
+             return true;
+diff --git a/modules/tracktion_engine/model/tracks/tracktion_FolderTrack.h b/modules/tracktion_engine/model/tracks/tracktion_FolderTrack.h
+--- a/modules/tracktion_engine/model/tracks/tracktion_FolderTrack.h
++++ b/modules/tracktion_engine/model/tracks/tracktion_FolderTrack.h
+@@ -36,6 +36,12 @@
+ 
+     /** Returns the output if this track is a submix folder. */
+     TrackOutput* getOutput() const noexcept;
++
++    /** A submix folder's own output, made on first use (from the output it had,
++        its first summed sub-track's): from then on it is where the folder
++        plays, whatever happens to its sub-tracks. */
++    TrackOutput& getOrCreateOwnOutput();
++    TrackOutput* getOwnOutput() const noexcept   { return ownOutput.get(); }
+ 
+     juce::Array<Track*> getInputTracks() const override;
+ 
+@@ -89,6 +95,7 @@
+     juce::ReferenceCountedObjectPtr<VCAPlugin> vcaPlugin;
+     juce::ReferenceCountedObjectPtr<VolumeAndPanPlugin> volumePlugin;
+     AsyncCaller pluginUpdater;
++    std::unique_ptr<TrackOutput> ownOutput;
+ 
+     void updatePlugins();
+     TimeRange getClipExtendedBounds (Clip&);
+diff --git a/modules/tracktion_engine/model/tracks/tracktion_FolderTrack.cpp b/modules/tracktion_engine/model/tracks/tracktion_FolderTrack.cpp
+--- a/modules/tracktion_engine/model/tracks/tracktion_FolderTrack.cpp
++++ b/modules/tracktion_engine/model/tracks/tracktion_FolderTrack.cpp
+@@ -28,6 +28,14 @@
+ void FolderTrack::initialise()
+ {
+     Track::initialise();
++
++    // A summing folder given its own output keeps it (getOrCreateOwnOutput).
++    if (isSubmixFolder() && state.getChildWithName (IDs::OUTPUTDEVICES).isValid())
++    {
++        ownOutput = std::make_unique<TrackOutput> (*this);
++        ownOutput->initialise();
++    }
++
+     updatePlugins();
+ }
+ 
+@@ -102,11 +110,42 @@
+     if (! isSubmixFolder())
+         return nullptr;
+ 
++    if (ownOutput != nullptr)
++        return ownOutput.get();
++
++    // (Its first sub-track that plays into it.)
+     for (auto t : getAllAudioSubTracks (true))
+-        if (auto at = dynamic_cast<AudioTrack*> (t))
++        if (auto at = dynamic_cast<AudioTrack*> (t); at != nullptr && at->isPartOfSubmix())
+             return &at->getOutput();
+ 
+     return nullptr;
++}
++
++TrackOutput& FolderTrack::getOrCreateOwnOutput()
++{
++    if (ownOutput == nullptr)
++    {
++        // Set up quietly (not an undo step) as a copy of where it plays now, so
++        // undoing the change that made it can't leave it with no output.
++        auto name = DeviceManager::getDefaultAudioOutDeviceName (false);
++
++        if (auto* was = getOutput())
++        {
++            if (auto* dest = was->getDestinationTrack())
++                name = "track " + juce::String (dest->getAudioTrackNumber());
++            else
++                name = was->state.getChildWithName (IDs::DEVICE)[IDs::name].toString();
++        }
++
++        state.getOrCreateChildWithName (IDs::OUTPUTDEVICES, nullptr)
++             .getOrCreateChildWithName (IDs::DEVICE, nullptr)
++             .setProperty (IDs::name, name, nullptr);
++
++        ownOutput = std::make_unique<TrackOutput> (*this);
++        ownOutput->initialise();
++    }
++
++    return *ownOutput;
+ }
+ 
+ juce::Array<Track*> FolderTrack::getInputTracks() const
+diff --git a/modules/tracktion_engine/playback/graph/tracktion_EditNodeBuilder.cpp b/modules/tracktion_engine/playback/graph/tracktion_EditNodeBuilder.cpp
+--- a/modules/tracktion_engine/playback/graph/tracktion_EditNodeBuilder.cpp
++++ b/modules/tracktion_engine/playback/graph/tracktion_EditNodeBuilder.cpp
+@@ -1670,6 +1670,9 @@
+ 
+     for (auto t : submixTrack.getAllSubTracks (false))
+     {
++        if (t->isExcludedFromParentSubmix())
++            continue;   // (plays through its own output)
++
+         if (auto ft = dynamic_cast<AudioTrack*> (t))
+             subAudioTracks.add (ft);
+ 
+@@ -1700,9 +1703,10 @@
+         else
+         {
+             for (auto at : ft->getAllAudioSubTracks (false))
+-                if (params.allowedTracks == nullptr || params.allowedTracks->contains (at))
+-                    if (auto node = createNodeForAudioTrack (*at, params))
+-                        sumNode->addInput (std::move (node));
++                if (at->isPartOfSubmix())
++                    if (params.allowedTracks == nullptr || params.allowedTracks->contains (at))
++                        if (auto node = createNodeForAudioTrack (*at, params))
++                            sumNode->addInput (std::move (node));
+         }
+     }
+ 
+diff --git a/modules/tracktion_engine/model/edit/tracktion_Edit.cpp b/modules/tracktion_engine/model/edit/tracktion_Edit.cpp
+--- a/modules/tracktion_engine/model/edit/tracktion_Edit.cpp
++++ b/modules/tracktion_engine/model/edit/tracktion_Edit.cpp
+@@ -1065,6 +1065,10 @@
+         t->getOutput().updateOutput();
+     }
+ 
++    for (auto ft : getTracksOfType<FolderTrack> (*this, true))
++        if (auto own = ft->getOwnOutput())
++            own->updateOutput();
++
+     for (auto t : getAllTracks (*this))
+         t->refreshCurrentAutoParam();
+ 
+@@ -1184,6 +1188,10 @@
+         at->flushStateToValueTree();
+         at->getOutput().flushStateToValueTree();
+     }
++
++    for (auto ft : getTracksOfType<FolderTrack> (*this, true))
++        if (auto own = ft->getOwnOutput())
++            own->flushStateToValueTree();   // (a track it plays into, by its number now)
+ 
+     changedPluginsList->clear();
+ 

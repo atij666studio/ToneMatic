@@ -1,0 +1,152 @@
+*******************************************************************************
+* RECENT CHANGES
+*******************************************************************************
+
+=== 1.0.39 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.38 ===
+* Small parameter labels update in metadata.
+* Updated build scripts and dependencies.
+
+=== 1.0.37 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.36 ===
+* Changed all labels in metadata starting parameter numbering with 1
+  instead of 0.
+* Added possibility to reveal played sample on 'Listen' button press.
+* Updated build scripts and dependencies.
+
+=== 1.0.35 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.34 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.33 ===
+* Added listen button that allows to feed audio sample preview to direct outputs.
+* Offline tasks are optimized for better floating-point computing.
+* Updated build scripts and dependencies.
+
+=== 1.0.32 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.31 ===
+* Added reset envelope button.
+* Updated build scripts and dependencies.
+
+=== 1.0.30 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.29 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.28 ===
+* Implemented possibility to Drag&Drop drumkits, SFZ files and LSPC files directly
+  to the plugin's window for import purpose.
+* Muting instrument now does not mute the listen button.
+* Added 'velocity' button that allows to disable or enable the volume control
+  of a sample by the velocity value of the MIDI note.
+* Added automatic instrument name assign same to current sample file name if UI behavior
+  option 'Take instrument name from file' is enabled and the name of instrument is
+  empty or similar to currently selected sample file.
+* Updated several labels in the UI.
+* Updated build scripts and dependencies.
+
+=== 1.0.27 ===
+* Replaced CcomboGroup with TabGroup when selecting samples.
+* Added Stop button that allows to stop sample playback preview.
+* Updated build scripts and dependencies.
+
+=== 1.0.26 ===
+* Fixed compilation on modern compilers.
+* Updated build scripts and dependencies.
+
+=== 1.0.25 ===
+* Added pre-reverse of the loaded sample before cuts, stretches and fades applied.
+* Added directory contents view and navigation of currently loaded sample.
+* Mono samples are now played as stereo samples with duplicated left channel.
+* Added instrument names to the drop-down ComboBox and ComboGroup.
+* Updated build scripts and dependencies.
+
+=== 1.0.24 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.23 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.22 ===
+* Implemented Dry/Wet balance knob.
+* Updated build scripts and dependencies.
+
+=== 1.0.21 ===
+* Added MIDI codes display for velocity.
+* Updated build scripts and dependencies.
+
+=== 1.0.20 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.19 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.18 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.17 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.16 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.15 ===
+* Added 'All' MIDI channel selection, made by default.
+* Fixed missing audio preview for single-channel samplers.
+* Updated build scripts and dependencies.
+
+=== 1.0.14 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.13 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.12 ===
+* Added basic SFZ import support.
+* Updated build scripts and dependencies.
+
+=== 1.0.11 ===
+* Fixed invalid version number in metadata.
+
+=== 1.0.10 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.9 ===
+* Changed the behaviour of Cut/Stretch/Loop controls.
+* Updated build scripts and dependencies.
+* Fixed bug in temporary file allocation code.
+
+=== 1.0.8 ===
+* Fixed broken configuration save and load with relative file paths.
+* Added 'Stretch' and 'Compensate' functions to the sampler plugin (contributed by
+  Vitalius Kuchalskis).
+* Added support of 'Loop' feature by the sampler plugin.
+* Updated build scripts and dependencies.
+* Added possibility to export and import sampler bundle as single file in LSPC format.
+* Added support of file preview feature in the file open dialog.
+
+=== 1.0.7 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.6 ===
+* Added german translations (contributed by Johannes Guenther).
+* Added pitch control for the sample (contributed by Vitalius Kuchalskis).
+* Updated build scripts and dependencies.
+
+=== 1.0.5 ===
+* Added support of entering instrument names in the UI.
+* Updated dependencies and build scripts.
+* Updated build scripts and dependencies.
+
+=== 1.0.4 ===
+* Initial release.
+

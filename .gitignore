@@ -1,0 +1,40 @@
+# Build outputs
+build/
+build-*/
+out/
+bin/
+*.obj
+*.pdb
+*.ilk
+*.exe
+*.dll
+*.exp
+*.lib
+# ...except the third-party sources' own files of those kinds (DPF's symbol lists, LSP's 3D models)
+!third_party/dpf/utils/symbols/*.exp
+!third_party/lsp/**/*.obj
+
+# IDE
+.vs/
+.vscode/*
+!.vscode/settings.json
+*.user
+*.suo
+CMakeUserPresets.json
+
+# JUCE / Projucer
+JuceLibraryCode/
+*.jucer.bak
+
+# macOS
+.DS_Store
+
+# CMake
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+
+# A copy of %APPDATA% that landed in the repo folder (user settings, 2 GB of sounds) -- never commit it
+/Users/
+.gradle/
+__pycache__/

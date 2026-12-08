@@ -1,0 +1,47 @@
+diff --git a/modules/tracktion_engine/playback/devices/tracktion_WaveInputDevice.cpp b/modules/tracktion_engine/playback/devices/tracktion_WaveInputDevice.cpp
+index 2e10f1b9e0c..f3b2d2aa56c 100644
+--- a/modules/tracktion_engine/playback/devices/tracktion_WaveInputDevice.cpp
++++ b/modules/tracktion_engine/playback/devices/tracktion_WaveInputDevice.cpp
+@@ -1078,22 +1078,20 @@ public:
+                 }
+             }
+ 
+-            auto proj = getProjectForEdit (edit);
++            // (An Edit outside a Project -- Tonematic's sessions -- takes the file itself.)
++            ProjectItem::Ptr projectItem;
+ 
+-            if (proj == nullptr)
++            if (auto proj = getProjectForEdit (edit))
+             {
+-                jassertfalse; // TODO
+-                return nullptr;
+-            }
+-
+-            auto projectItem = proj->createNewItem (recordedFile, ProjectItem::waveItemType(),
+-                                                    recordedFile.getFileNameWithoutExtension(),
+-                                                    {}, ProjectItem::Category::recorded, true);
++                projectItem = proj->createNewItem (recordedFile, ProjectItem::waveItemType(),
++                                                   recordedFile.getFileNameWithoutExtension(),
++                                                   {}, ProjectItem::Category::recorded, true);
+ 
+-            if (projectItem == nullptr)
+-                continue;
++                if (projectItem == nullptr)
++                    continue;
+ 
+-            jassert (projectItem->getProjectItemRef().isValid());
++                jassert (projectItem->getProjectItemRef().isValid());
++            }
+ 
+             auto clipName = getNameForNewClip (*dstTrack);
+             TimePosition start;
+@@ -1140,7 +1138,8 @@ public:
+                 clipPos.time = clipPos.time.withStart (0s);
+             }
+ 
+-            auto newClip = dstTrack->insertWaveClip (clipName, projectItem->getProjectItemRef(), clipPos, false);
++            auto newClip = projectItem != nullptr ? dstTrack->insertWaveClip (clipName, projectItem->getProjectItemRef(), clipPos, false)
++                                                  : dstTrack->insertWaveClip (clipName, recordedFile, clipPos, false);
+ 
+             if (newClip == nullptr)
+                 continue;

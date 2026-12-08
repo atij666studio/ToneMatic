@@ -1,0 +1,140 @@
+*******************************************************************************
+* RECENT CHANGES
+*******************************************************************************
+
+=== 1.0.39 ===
+* Updated module versions in dependencies.
+
+=== 1.0.38 ===
+* Updated module versions in dependencies.
+
+=== 1.0.37 ===
+* Updated module versions in dependencies.
+
+=== 1.0.36 ===
+* Updated build system: ASAN, CROSS_COMPILE, DEBUG, DEVEL, PROFILE, STRICT,
+  TEST, TRACE makefile flags replaced with 'asan', 'crosscompile', 'debug',
+  'devel', 'profile', 'strict', 'test' and 'trace' FEATURE flags.
+* Updated module versions in dependencies.
+
+=== 1.0.35 ===
+* Updated module versions in dependencies.
+
+=== 1.0.34 ===
+* Updated module versions in dependencies.
+
+=== 1.0.33 ===
+* Updated module versions in dependencies.
+
+=== 1.0.32 ===
+* Updated module versions in dependencies.
+
+=== 1.0.31 ===
+* Updated module versions in dependencies.
+
+=== 1.0.30 ===
+* Updated module versions in dependencies.
+
+=== 1.0.29 ===
+* Updated module versions in dependencies.
+
+=== 1.0.28 ===
+* Updated module versions in dependencies.
+
+=== 1.0.27 ===
+* Updated module versions in dependencies.
+
+=== 1.0.26 ===
+* Updated module versions in dependencies.
+
+=== 1.0.25 ===
+* Updated module versions in dependencies.
+
+=== 1.0.24 ===
+* Updated module versions in dependencies.
+
+=== 1.0.23 ===
+* Updated module versions in dependencies.
+
+=== 1.0.22 ===
+* Updated french translations (contributed by Olivier Humbert).
+* Updated module versions in dependencies.
+
+=== 1.0.21 ===
+* Updated module versions in dependencies.
+
+=== 1.0.20 ===
+* Updated module versions in dependencies.
+
+=== 1.0.19 ===
+* Updated module versions in dependencies.
+
+=== 1.0.18 ===
+* Updated module versions in dependencies.
+
+=== 1.0.17 ===
+* Updated module versions in dependencies.
+
+=== 1.0.16 ===
+* Updated module versions in dependencies.
+
+=== 1.0.15 ===
+* Updated module versions in dependencies.
+
+=== 1.0.14 ===
+* Updated resources for plugins.
+* Updated module versions in dependencies.
+
+=== 1.0.13 ===
+* Updated module versions in dependencies.
+
+=== 1.0.12 ===
+* Updated module versions in dependencies.
+
+=== 1.0.11 ===
+* Removed Makefile.d. Dependencies are now automatically generated at the build stage.
+* Updated module versions in dependencies.
+
+=== 1.0.10 ===
+* Updated module versions in dependencies.
+
+=== 1.0.9 ===
+* Fixed some shared data for 1.2.6 release.
+
+=== 1.0.8 ===
+* Updated module versions in dependencies.
+
+=== 1.0.7 ===
+* Updated module versions in dependencies.
+
+=== 1.0.6 ===
+* Updated metadata and documentation.
+
+=== 1.0.5 ===
+* Added audio file preview template.
+* Updated styles.
+* Updated localization files.
+
+=== 1.0.4 ===
+* Updated visual styles.
+* Updated several text bundles.
+* Updated build files.
+
+=== 1.0.3 ===
+* Added german translations (contributed by Johannes Guenther).
+* Updated localization files.
+* Updated plugin window template.
+* Updated build files.
+
+=== 1.0.2 ===
+* Added support of JACK connection status indication.
+* Fixed the icon installation script.
+* Added different icons for branding into the code tree.
+* Fixed typo in Wavefront Object File Format name.
+
+=== 1.0.1 ===
+* Update build.
+
+=== 1.0.0 ===
+* Initial release.
+

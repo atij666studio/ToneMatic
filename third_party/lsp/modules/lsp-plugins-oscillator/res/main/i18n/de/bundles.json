@@ -1,0 +1,10 @@
+{
+	"oscillator": {
+		"description": "Dieses Plugin bietet einen simplen aber trotzdem flexiblen Signalgeneratoren.\n Es kann genutzt werden, um z.B. Referenzwellenformen zu generieren \nim Austausch-, Zusatz- und Multiplikationsmodus.",
+		"name": "Oszillator"
+	},
+	"launcher": {
+		"oscillator_mono": "Mono"
+	}
+}
+

@@ -1,0 +1,175 @@
+{
+	"3d_rendering": "Отрисовка 3D",
+
+	"apply": "Применить",
+	
+	"audio_driver": "Драйвер аудио",
+	
+	"bundle_scaling": {
+		"default": "По умолчанию",
+		"select": "Масштаб плагина",
+		"value:pc": "{@value} %",
+		"zoom_in": "Увеличить масштаб",
+		"zoom_out": "Уменьшить масштаб"
+	},
+	
+	"cancel": "Отмена",
+	"capture": "Захват",
+	"close": "Закрыть",
+
+	"confirm": {
+		"no": "Нет",
+		"yes": "Да"
+	},
+	
+	"connect": "Соединить",
+	
+	"debug_dump": "Отладочный дамп",
+	
+	"disconnect": "Разорвать",
+	
+	"edit": {
+		"clear": "Очистить",
+		"copy": "Копировать",
+		"cut": "Вырезать",
+		"delete": "Удалить",
+		"move_down": "Переместить вниз",
+		"move_first": "Переместить в начало",
+		"move_last": "Переместить в конец",
+		"move_up": "Переместить вверх",
+		"paste": "Вставить"
+	},
+
+	"export": "Экспорт",
+	"export_settings_to_clipboard": "Экпорт настроек в буфер обмена",
+	"export_settings_to_file": "Экспорт настроек в файл...",
+
+	"file_preview": {
+		"pause": "Пауза",
+		"play": "Играть",
+		"stop": "Стоп"
+	},
+
+	"filters": {
+		"switch": {
+			"to_left": "Переключить на Левый",
+			"to_mid": "Переключить на Середину",
+			"to_right": "Переключить на Правый",
+			"to_side": "Переключить на Сторону"
+		}
+	},
+
+	"font_scaling": {
+		"select": "Масштаб шрифтов",
+		"value:pc": "{@value} %",
+		"zoom_in": "Увеличить масштаб",
+		"zoom_out": "Уменьшить масштаб"
+	},
+
+	"freeze": "Стоп-кадр",
+
+	"import": "Импорт",
+	"import_hydrogen_drumkit_file": "Библиотека семплов Hydrogen...",
+	"import_installed_hydrogen_drumkit": "Установленная библиотека Hydrogen",
+	"import_settings_from_clipboard": "Импорт настроек из буфера обмена",
+	"import_settings_from_file": "Импорт настроек из файла...",
+	"import_sfz_file": "Импортировать файл SFZ...",
+	"import_rew_filter_file": "Файл фильтров REW/APO...",
+	
+	"launch_multiple": "Запустить несколько",
+
+	"listen": "Слушать",
+	"limits": "Ограничения",
+	"linear_frequency": "Линейная частота",
+	"link": {
+		"copy": "Копировать ссылку",
+		"follow": "Перейти по ссылке"
+	},
+
+	"load": "Загрузить",
+	"load_preset": "Загрузить пресет",
+
+	"manage_presets": "Управление пресетами...",
+	"match": "Сопоставить",
+	"measure": "Измерить",
+	"morphing": "Морфинг",
+
+	"nav": {
+		"go": "Перейти",
+		"up": "Наверх"
+	},
+
+	"ok": "Хорошо",
+	"open": "Открыть",
+
+	"plugin_manual": "Руководство к плагину",
+	"postprocess": "Постобработка",
+	"presets": {
+		"copy": "Копировать",
+		"export": "Экспорт...",
+		"favourite": "Избранное",
+		"import": "Импорт...",
+		"input_name": "Введите название",
+		"load": "Загрузить",
+		"paste": "Вставить",
+		"new": "Новый",
+		"remove": "Удалить",
+		"reset": "Сбросить",
+		"save": "Сохранить",
+		"search": "Поиск...",
+		"select": "Выбрать пресет"
+	},
+	"profile": "Профилировать",
+
+	"record": "Запись",
+	"reset": "Сбросить",
+	"reset_settings": "Сбросить настройки",
+	"restart": "Перезапуск",
+	"run_stop": "Пуск/Стоп",
+
+	"save": "Сохранить",
+
+	"select_language": "Язык",
+	
+	"show": "Показать",
+
+	"tap": "Тук",
+	"tracking": "Трекинг",
+	"to_bookmarks": "В закладки",
+	"toggle_rack_mount": "Переключить стоечный монтаж",
+
+	"ui_behavior": {
+		"": "Поведение интерфейса",
+		"ediable_knob_scale": "Редактируемые шкалы ручек",
+		"enable_zoomable_spectrum": "Автоматическое масштабирование графика частот",
+		"file_list_navigation_autoload": "Автоматически загружать файлы семплов при навигации по списку файлов",
+		"file_list_navigation_autoplay": "Автоматически проигрывать файлы семплов при навигации по списку файлов",
+		"filter_point_thickness": "Толщина точек фильтра",
+		"ir_list_navigation_autoload": "Автоматически загружать файлы импульсных откликов при навигации по списку файлов",
+		"ir_list_navigation_autoplay": "Автоматически проигрывать файлы импульсных откликов при навигации по списку файлов",
+		"override_hydrogen_kits": "Замещать настройки Hydrogen",
+		"reveal_sample_on_listen": "Показать семпл при прослушивании",
+		"show_piano_layout_on_graph": "Показывать клавиатуру фортепиано на частотном графике",
+		"take_instrument_name_from_file": "Получать название инструмента из файла",
+		"vscroll": {
+			"invert_global": "Инвертировать вертикальное колесо мыши",
+			"invert_graph_dot": "Инвертировать вертикальное колесо мыши для точек на графе"
+		}
+	},
+
+	"ui_manual": "Руководство по интерфейсу",
+
+	"ui_scaling": {
+		"prefer_host": "Предпочитать масштаб хоста",
+		"select": "Масштаб интерфейса",
+		"value:pc": "{@value} %",
+		"zoom_in": "Увеличить масштаб",
+		"zoom_out": "Уменьшить масштаб"
+	},
+
+	"user_paths": "Пользовательские пути...",
+
+	"visual_schema": {
+		"select": "Визуальная схема"
+	}
+}

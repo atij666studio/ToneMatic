@@ -1,0 +1,14 @@
+{
+	"gott_comp": {
+		"selectors": {
+			"left": "Left Channel",
+			"middle": "Middle Channel",
+			"right": "Right Channel",
+			"side": "Side Channel"
+		},
+		"notes": {
+			"full": "{@frequency} Hz, {@note}{@octave}{@cents}",
+			"unknown": "{@frequency} Hz"
+		}
+	}
+}

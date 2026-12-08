@@ -1,0 +1,11 @@
+{
+	"ringmod_sc": {
+		"description": "This plugin allows to apply a specific sidechaining technique based on ring modulation\nand subtraction of the original signal",
+		"name": "Ring Modulated Sidechain"
+	},
+    "launcher": {
+        "ringmod_sc_mono": "Mono",
+        "ringmod_sc_stereo": "Stereo"
+    }
+}
+

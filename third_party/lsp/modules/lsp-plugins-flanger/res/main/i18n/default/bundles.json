@@ -1,0 +1,11 @@
+{
+	"flanger": {
+		"description": "This plugin allows to simulate the flanging effect.",
+		"name": "Flanger"
+	},
+	"launcher": {
+		"flanger_mono": "Mono",
+		"flanger_stereo": "Stereo"
+	}
+}
+

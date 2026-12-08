@@ -1,0 +1,16 @@
+{
+	"mb_dyna_processor": {
+		"description": "This plugin performs multiband dynamic processing of input signsl. Flexible sidechain\ncontrol configuration provided. As opposite to most available multiband\nprocessors, this dynamic processor provides numerous special functions: 'modern'\noperating mode, 'Sidechain boost', 'Lookahead' option and up to 8 frequency\nbands for processing.",
+		"name": "Multiband Dynamics Processor"
+	},
+	"launcher": {
+		"mb_dyna_processor_lr": "LR",
+		"mb_dyna_processor_mono": "Mono",
+		"mb_dyna_processor_ms": "MS",
+		"mb_dyna_processor_stereo": "Stereo",
+		"sc_mb_dyna_processor_lr": "SC LR",
+		"sc_mb_dyna_processor_mono": "SC Mono",
+		"sc_mb_dyna_processor_ms": "SC MS",
+		"sc_mb_dyna_processor_stereo": "SC Stereo"
+	}
+}

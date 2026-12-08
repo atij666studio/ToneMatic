@@ -1,0 +1,11 @@
+{
+	"art_delay": {
+		"description": "This plugin allows to construct almost any desired delay using up to\n16 delay lines and 8 tempo settings.\nAlmost all parameters can be smootly automated.",
+		"name": "Artistic Delay"
+	},
+	"launcher": {
+		"art_delay_mono": "Mono",
+		"art_delay_stereo": "Stereo"
+	}
+}
+

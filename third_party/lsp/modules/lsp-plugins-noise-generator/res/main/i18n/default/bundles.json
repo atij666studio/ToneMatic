@@ -1,0 +1,12 @@
+{
+	"noise_generator": {
+		"description": "A flexible noise generator supporting different algorithms, colors, and inaudible noise.",
+		"name": "Noise Generator"
+	},
+	"launcher": {
+		"noise_generator_x1": "x1",
+		"noise_generator_x2": "x2",
+		"noise_generator_x4": "x4"
+	}
+}
+

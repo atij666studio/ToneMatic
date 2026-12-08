@@ -1,0 +1,39 @@
+{
+	"mb_comp": {
+		"band1": "Band 1",
+		"band2": "Band 2",
+		"band3": "Band 3",
+		"band4": "Band 4",
+		"band5": "Band 5",
+		"band6": "Band 6",
+		"band7": "Band 7",
+		"band8": "Band 8",
+		"boost_ing": "Boost",
+		"boosting": "Boosting",
+		"classic": "Classic",
+		"down_ward": "Down",
+		"downward": "Downward",
+		"linear_phase": "Linear Phase",
+		"modern": "Modern",
+		"notes": {
+			"full": "{@id}\n{@frequency} Hz\n{@note}{@octave}{@cents}",
+			"unknown": "{@id}\n{@frequency} Hz"
+		},
+		"split": "Split",
+		"split_left": "Split Left",
+		"split_middle": "Split Mid",
+		"split_right": "Split Right",
+		"split_side": "Split Side",
+		"splits": {
+			"index": {
+				"split_id": "Split #{@id}",
+				"left_id": "Left #{@id}",
+				"mid_id": "Mid #{@id}",
+				"right_id": "Right #{@id}",
+				"side_id": "Side #{@id}"
+			}
+		},
+		"up_ward": "Up",
+		"upward": "Upward"
+	}
+}

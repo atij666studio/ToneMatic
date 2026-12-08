@@ -1,0 +1,16 @@
+{
+	"compressor": {
+		"description": "Dieses Plugin komprimiert das Inputsignall. Flexible Sidechain-\nkonfiguration ist verfügbar. Verschiedene Arten der Kompression sind möglich:\nabwärts, aufwärts und parallel. Der Kompressor kann auch als Limiter verwendet\nwerden im Peakmodus mit einer hohen Ratio und niedriger Attackzeit.",
+		"name": "Kompressor"
+	},
+	"launcher": {
+		"compressor_lr": "LR",
+		"compressor_mono": "Mono",
+		"compressor_ms": "MS",
+		"compressor_stereo": "Stereo",
+		"sc_compressor_lr": "SC LR",
+		"sc_compressor_mono": "SC Mono",
+		"sc_compressor_ms": "SC MS",
+		"sc_compressor_stereo": "SC Stereo"
+	}
+}

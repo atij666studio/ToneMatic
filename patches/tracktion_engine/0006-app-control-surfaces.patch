@@ -1,0 +1,35 @@
+diff --git a/modules/tracktion_engine/control_surfaces/tracktion_ExternalControllerManager.cpp b/modules/tracktion_engine/control_surfaces/tracktion_ExternalControllerManager.cpp
+index 9f29ec6fb47..f67e313fb18 100644
+--- a/modules/tracktion_engine/control_surfaces/tracktion_ExternalControllerManager.cpp
++++ b/modules/tracktion_engine/control_surfaces/tracktion_ExternalControllerManager.cpp
+@@ -321,6 +321,15 @@ ExternalController* ExternalControllerManager::addNewController (ControlSurface*
+     return devices.add (new ExternalController (engine, cs));
+ }
+ 
++ExternalController* ExternalControllerManager::addControlSurface (ControlSurface* cs)
++{
++    auto* c = addNewController (cs);
++    c->currentEditChanged (currentEdit);
++    c->currentSelectionManagerChanged (currentSelectionManager);
++    sendChangeMessage();
++    return c;
++}
++
+ #define FOR_EACH_DEVICE(x) \
+     for (auto device : devices) { device->x; }
+ 
+diff --git a/modules/tracktion_engine/control_surfaces/tracktion_ExternalControllerManager.h b/modules/tracktion_engine/control_surfaces/tracktion_ExternalControllerManager.h
+index b86427ff520..e863a9d72a7 100644
+--- a/modules/tracktion_engine/control_surfaces/tracktion_ExternalControllerManager.h
++++ b/modules/tracktion_engine/control_surfaces/tracktion_ExternalControllerManager.h
+@@ -82,6 +82,10 @@ public:
+     //==============================================================================
+     const juce::OwnedArray<ExternalController>& getControllers() const noexcept     { return devices; }
+ 
++    /** Adds a control surface type the app provides itself (takes ownership).
++        Its settings (enabled, MIDI ports) are restored like the built-in ones'. */
++    ExternalController* addControlSurface (ControlSurface*);
++
+     juce::StringArray getAllControllerNames();
+ 
+     // Returns the first available custom controler to use for assignments.

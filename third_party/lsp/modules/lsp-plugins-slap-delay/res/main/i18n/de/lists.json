@@ -1,0 +1,14 @@
+{
+	"slap_delay": {
+		"lines_1:4": "Delay-Linien 1-4",
+		"lines_5:8": "Delay-Linien 5-8",
+		"lines_9:12": "Delay-Linien 9-12",
+		"lines_13:16": "Delay-Linien 13-16",
+		"modes": {
+			"distance": "Entfernung",
+			"notes": "Noten",
+			"off": "Aus",
+			"time": "Time"
+		}
+	}
+}

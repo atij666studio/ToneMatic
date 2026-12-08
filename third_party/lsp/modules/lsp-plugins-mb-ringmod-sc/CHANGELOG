@@ -1,0 +1,35 @@
+*******************************************************************************
+* RECENT CHANGES
+*******************************************************************************
+
+=== 1.0.8 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.7 ===
+* The Input Gain knob now controls the gain of input signal only and does not
+  affect the level of external sidechain or shared memory link.
+* Updated build scripts and dependencies.
+
+=== 1.0.6 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.5 ===
+* Renamed split labels to start numbering with 2.
+* Updated build scripts and dependencies.
+
+=== 1.0.4 ===
+* Fixed non-working properly 8th band of crossover.
+* Updated build scripts and dependencies.
+
+=== 1.0.3 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.2 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.1 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.0 ===
+* Initial version.
+

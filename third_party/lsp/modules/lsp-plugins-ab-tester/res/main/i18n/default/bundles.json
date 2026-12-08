@@ -1,0 +1,15 @@
+{
+	"ab_tester": {
+		"description": "Plugin that allows to perform quick A/B test with blind option",
+		"name": "A/B Tester"
+	},
+	"launcher": {
+		"ab_tester_x2_mono": "Mono X2",
+		"ab_tester_x4_mono": "Mono X4",
+		"ab_tester_x8_mono": "Mono X8",
+		"ab_tester_x2_stereo": "Stereo X2",
+		"ab_tester_x4_stereo": "Stereo X4",
+		"ab_tester_x8_stereo": "Stereo X8"
+	}
+}
+

@@ -1,0 +1,10 @@
+{
+	"latency_meter": {
+		"description": "A simple plugin that allows to measure the latency of a transmission line\nby using chirp - inverse filter convolution. Latency is determined as the\nlag of the convolution peak.",
+		"name": "Latency Meter"
+	},
+	"launcher": {
+		"latency_meter": "Meter"
+	}
+}
+

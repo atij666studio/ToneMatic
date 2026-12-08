@@ -1,0 +1,89 @@
+*******************************************************************************
+* RECENT CHANGES
+*******************************************************************************
+
+=== 1.0.24 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.23 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.22 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.21 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.20 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.19 ===
+* Added support of bilinear transform filters decramping.
+* Fixed artifacts at the edges of the equalization curve.
+* Updated build scripts and dependencies.
+
+=== 1.0.18 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.17 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.16 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.15 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.14 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.13 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.12 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.11 ===
+* Fixed compilation on modern compilers.
+* Updated build scripts and dependencies.
+
+=== 1.0.10 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.9 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.8 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.7 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.6 ===
+* Fixed bug in filter smoothing mode when parameters change.
+* Updated build scripts and dependencies.
+
+=== 1.0.5 ===
+* Implemented separate input and output signal spectrum analysis.
+* Implemented automatic scale of spectrum graph switch.
+* Added gain level display for filter info.
+* Added support of variable size of filter dots.
+* Updated zoom fader.
+* Updated build scripts and dependencies.
+
+=== 1.0.4 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.3 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.2 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.1 ===
+* Added Allpass filter.
+* Updated build scripts and dependencies.
+
+=== 1.0.0 ===
+* Initial release.
+

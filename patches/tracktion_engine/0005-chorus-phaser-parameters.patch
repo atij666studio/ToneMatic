@@ -1,0 +1,94 @@
+diff --git a/modules/tracktion_engine/plugins/effects/tracktion_Chorus.cpp b/modules/tracktion_engine/plugins/effects/tracktion_Chorus.cpp
+index bb9403a726a..94dbfa14a66 100644
+--- a/modules/tracktion_engine/plugins/effects/tracktion_Chorus.cpp
++++ b/modules/tracktion_engine/plugins/effects/tracktion_Chorus.cpp
+@@ -18,11 +18,31 @@ ChorusPlugin::ChorusPlugin (PluginCreationInfo info)  : Plugin (info)
+     speedHz.referTo (state, IDs::speedHz, um, 1.0f);
+     width.referTo (state, IDs::width, um, 0.5f);
+     mixProportion.referTo (state, IDs::mixProportion, um, 0.5f);
++
++    // As parameters too, so they can be shown, automated and learnt.
++    auto percent = [] (float v) { return juce::String (juce::roundToInt (v * 100.0f)) + "%"; };
++    auto number = [] (const juce::String& s) { return s.getFloatValue(); };
++    auto fraction = [] (const juce::String& s) { return s.getFloatValue() / 100.0f; };
++
++    depthParam = addParam ("depthMs", TRANS("Depth"), { 0.1f, 20.0f, 0.0f, 0.5f },
++                           [] (float v) { return juce::String (v, 1) + " ms"; }, number);
++    speedParam = addParam ("speedHz", TRANS("Speed"), { 0.05f, 10.0f, 0.0f, 0.4f },
++                           [] (float v) { return juce::String (v, 2) + " Hz"; }, number);
++    widthParam = addParam ("width", TRANS("Width"), { 0.0f, 1.0f }, percent, fraction);
++    mixParam   = addParam ("mix", TRANS("Mix"), { 0.0f, 1.0f }, percent, fraction);
++
++    depthParam->attachToCurrentValue (depthMs);
++    speedParam->attachToCurrentValue (speedHz);
++    widthParam->attachToCurrentValue (width);
++    mixParam->attachToCurrentValue (mixProportion);
+ }
+ 
+ ChorusPlugin::~ChorusPlugin()
+ {
+     notifyListenersOfDeletion();
++
++    for (auto p : { depthParam, speedParam, widthParam, mixParam })
++        p->detachFromCurrentValue();
+ }
+ 
+ const char* ChorusPlugin::xmlTypeName = "chorus";
+diff --git a/modules/tracktion_engine/plugins/effects/tracktion_Chorus.h b/modules/tracktion_engine/plugins/effects/tracktion_Chorus.h
+index e6e0db08864..6580fefb143 100644
+--- a/modules/tracktion_engine/plugins/effects/tracktion_Chorus.h
++++ b/modules/tracktion_engine/plugins/effects/tracktion_Chorus.h
+@@ -34,6 +34,7 @@ public:
+     void restorePluginStateFromValueTree (const juce::ValueTree&) override;
+ 
+     juce::CachedValue<float> depthMs, width, mixProportion, speedHz;
++    AutomatableParameter::Ptr depthParam, speedParam, widthParam, mixParam;
+ 
+ private:
+     //==============================================================================
+diff --git a/modules/tracktion_engine/plugins/effects/tracktion_Phaser.cpp b/modules/tracktion_engine/plugins/effects/tracktion_Phaser.cpp
+index d514252f0ac..3936bb004bc 100644
+--- a/modules/tracktion_engine/plugins/effects/tracktion_Phaser.cpp
++++ b/modules/tracktion_engine/plugins/effects/tracktion_Phaser.cpp
+@@ -17,11 +17,29 @@ PhaserPlugin::PhaserPlugin (PluginCreationInfo info)  : Plugin (info)
+     depth.referTo (state, IDs::depth, um, 5.0f);
+     rate.referTo (state, IDs::rate, um, 0.4f);
+     feedbackGain.referTo (state, IDs::feedback, um, 0.7f);
++
++    // As parameters too, so they can be shown, automated and learnt.
++    auto number = [] (const juce::String& s) { return s.getFloatValue(); };
++
++    depthParam    = addParam ("depth", TRANS("Depth"), { 0.5f, 12.0f },
++                              [] (float v) { return juce::String (v, 1) + " oct"; }, number);
++    rateParam     = addParam ("rate", TRANS("Rate"), { 0.01f, 4.0f, 0.0f, 0.4f },
++                              [] (float v) { return juce::String (v, 2); }, number);
++    feedbackParam = addParam ("feedback", TRANS("Feedback"), { 0.0f, 0.95f },
++                              [] (float v) { return juce::String (juce::roundToInt (v * 100.0f)) + "%"; },
++                              [] (const juce::String& s) { return s.getFloatValue() / 100.0f; });
++
++    depthParam->attachToCurrentValue (depth);
++    rateParam->attachToCurrentValue (rate);
++    feedbackParam->attachToCurrentValue (feedbackGain);
+ }
+ 
+ PhaserPlugin::~PhaserPlugin()
+ {
+     notifyListenersOfDeletion();
++
++    for (auto p : { depthParam, rateParam, feedbackParam })
++        p->detachFromCurrentValue();
+ }
+ 
+ const char* PhaserPlugin::xmlTypeName = "phaser";
+diff --git a/modules/tracktion_engine/plugins/effects/tracktion_Phaser.h b/modules/tracktion_engine/plugins/effects/tracktion_Phaser.h
+index c4c5f9ce67b..12a6710bb50 100644
+--- a/modules/tracktion_engine/plugins/effects/tracktion_Phaser.h
++++ b/modules/tracktion_engine/plugins/effects/tracktion_Phaser.h
+@@ -31,6 +31,7 @@ public:
+     void restorePluginStateFromValueTree (const juce::ValueTree&) override;
+ 
+     juce::CachedValue<float> depth, rate, feedbackGain;
++    AutomatableParameter::Ptr depthParam, rateParam, feedbackParam;
+ 
+ private:
+     //==============================================================================

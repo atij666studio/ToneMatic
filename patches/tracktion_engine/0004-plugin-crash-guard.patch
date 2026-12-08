@@ -1,0 +1,111 @@
+diff --git a/modules/tracktion_engine/playback/graph/tracktion_PluginNode.cpp b/modules/tracktion_engine/playback/graph/tracktion_PluginNode.cpp
+index ddf2a95858b..57092aa9ebd 100644
+--- a/modules/tracktion_engine/playback/graph/tracktion_PluginNode.cpp
++++ b/modules/tracktion_engine/playback/graph/tracktion_PluginNode.cpp
+@@ -14,6 +14,67 @@ namespace tracktion::inline engine {
+ 
+ namespace
+ {
++   #if JUCE_WINDOWS && JUCE_MSVC
++    #ifndef EXCEPTION_EXECUTE_HANDLER
++     #define EXCEPTION_EXECUTE_HANDLER 1
++    #endif
++
++    // A crash inside a plugin (an access violation in its code) is caught here
++    // instead of taking the whole app down: the plugin is marked as crashed,
++    // skipped from then on, and the app told on the message thread.
++    struct GuardedCall
++    {
++        Plugin* plugin;
++        const PluginRenderContext* context;
++    };
++
++    static void callPlugin (void* c)
++    {
++        auto* g = static_cast<GuardedCall*> (c);
++        g->plugin->applyToBufferWithAutomation (*g->context);
++    }
++
++    static bool runGuarded (void (*fn) (void*), void* context)
++    {
++        __try
++        {
++            fn (context);
++            return true;
++        }
++        __except (EXCEPTION_EXECUTE_HANDLER)
++        {
++            return false;
++        }
++    }
++   #endif
++
++    static void processPluginGuarded (Plugin& plugin, const PluginRenderContext& rc, juce::AudioBuffer<float>& output)
++    {
++        if (plugin.hasCrashed)
++        {
++            output.clear();
++            return;
++        }
++
++       #if JUCE_WINDOWS && JUCE_MSVC
++        GuardedCall call { &plugin, &rc };
++
++        if (! runGuarded (callPlugin, &call))
++        {
++            plugin.hasCrashed = true;
++            output.clear();
++            juce::MessageManager::callAsync ([p = Plugin::Ptr (&plugin), edit = Edit::WeakRef (&plugin.edit)]
++            {
++                if (edit != nullptr)   // not if the session has closed meanwhile
++                    if (auto& handler = Plugin::crashHandler())
++                        handler (*p);
++            });
++        }
++       #else
++        plugin.applyToBufferWithAutomation (rc);
++       #endif
++    }
++
+     static bool shouldUseFineGrainAutomation (Plugin& p)
+     {
+         if (! p.isAutomationNeeded())
+@@ -249,10 +310,11 @@ void PluginNode::process (ProcessContext& pc)
+                                                  inputMidiIter->mpeSourceID);
+             }
+ 
+-            // Process the plugin
+-            plugin->applyToBufferWithAutomation (getPluginRenderContext ({ blockTimeRange.getStart() + toDuration (subBlockTimeRange.getStart()),
+-                                                                           blockTimeRange.getStart() + toDuration (subBlockTimeRange.getEnd()) },
+-                                                                         outputAudioBuffer));
++            // Process the plugin (guarded: a crashing plugin is switched off, not the app)
++            processPluginGuarded (*plugin, getPluginRenderContext ({ blockTimeRange.getStart() + toDuration (subBlockTimeRange.getStart()),
++                                                                     blockTimeRange.getStart() + toDuration (subBlockTimeRange.getEnd()) },
++                                                                   outputAudioBuffer),
++                                  outputAudioBuffer);
+ 
+             // Then copy the buffers to the outputs
+             if (subBlockNum == 0)
+diff --git a/modules/tracktion_engine/plugins/tracktion_Plugin.h b/modules/tracktion_engine/plugins/tracktion_Plugin.h
+index 3712e3e6e85..9d0e3411878 100644
+--- a/modules/tracktion_engine/plugins/tracktion_Plugin.h
++++ b/modules/tracktion_engine/plugins/tracktion_Plugin.h
+@@ -204,6 +204,18 @@ public:
+     virtual void setEnabled (bool);
+     bool isEnabled() const noexcept                         { return enabled.get(); }
+ 
++    //==============================================================================
++    /** Set when this plugin crashed while processing (caught by PluginNode's guard
++        on Windows); the graph skips it from then on. */
++    std::atomic<bool> hasCrashed { false };
++
++    /** Called on the message thread after a plugin has crashed (set it to tell the user). */
++    static std::function<void (Plugin&)>& crashHandler()
++    {
++        static std::function<void (Plugin&)> handler;
++        return handler;
++    }
++
+     /** Freezing is stronger than disabling -- a frozen plugin cannot be interacted with at all. */
+     void setFrozen (bool shouldBeFrozen);
+     bool isFrozen() const noexcept                          { return frozen; }

@@ -1,0 +1,12 @@
+{
+	"comp_delay": {
+		"description": "Dieses Plugin erlaubt es ein kurzes Delay einzufügen, um Phasenverschiebungen\nauszugleichen relativ zu den anderen Kanälen. Die Idee ist es dem Signal von\nMikrofonen, die unterschiedlich positioniert und unterschiedlich entfernt von der\nKlangquelle sind, ein Delay hinzuzufügen.",
+		"name": "Kompensationsdelay"
+	},
+	"launcher": {
+		"comp_delay_mono": "Mono",
+		"comp_delay_stereo": "Stereo",
+		"comp_delay_x2_stereo": "Stereo X2"
+	}
+}
+

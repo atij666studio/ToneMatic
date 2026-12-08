@@ -1,0 +1,16 @@
+# Normalize line endings so the repo behaves the same on Windows (dev) and
+# macOS (the machine that actually matters for building/running this).
+* text=auto eol=lf
+
+*.sln text eol=crlf
+*.vcxproj text eol=crlf
+*.vcxproj.filters text eol=crlf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.wav binary
+*.ogg binary
+*.mp3 binary
+*.icns binary
+*.ico binary

@@ -1,0 +1,16 @@
+{
+	"mb_expander": {
+		"description": "This plugin performs multiband expansion of input signsl. Flexible sidechain\ncontrol configuration provided. As opposite to most available multiband\nexpanders, this expander provides numerous special functions: 'modern'\noperating mode, 'Sidechain boost', 'Lookahead' option and up to 8 frequency\nbands for processing.",
+		"name": "Multiband Expander"
+	},
+	"launcher": {
+		"mb_expander_lr": "LR",
+		"mb_expander_mono": "Mono",
+		"mb_expander_ms": "MS",
+		"mb_expander_stereo": "Stereo",
+		"sc_mb_expander_lr": "SC LR",
+		"sc_mb_expander_mono": "SC Mono",
+		"sc_mb_expander_ms": "SC MS",
+		"sc_mb_expander_stereo": "SC Stereo"
+	}
+}

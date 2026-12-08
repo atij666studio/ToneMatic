@@ -1,0 +1,229 @@
+diff --git a/modules/tracktion_engine/playback/graph/tracktion_EditNodeBuilder.cpp b/modules/tracktion_engine/playback/graph/tracktion_EditNodeBuilder.cpp
+index b73543a63d1..f376ae685d8 100644
+--- a/modules/tracktion_engine/playback/graph/tracktion_EditNodeBuilder.cpp
++++ b/modules/tracktion_engine/playback/graph/tracktion_EditNodeBuilder.cpp
+@@ -1284,8 +1284,12 @@ std::unique_ptr<tracktion::graph::Node> createNodeForPlugin (Plugin& plugin, con
+     // For pass-through plugins (e.g. LevelMeter, VolumeAndPan), the declared input config
+     // may be stereo but the plugin can handle any channel count. Use the actual output count
+     // for the incoming channels to determine the effective channel capacity.
+-    const int effectivePluginChannels = std::max (pluginInputChannels,
+-                                                  plugin.getNumOutputChannelsGivenInputs (incomingChannels));
++    int effectivePluginChannels = std::max (pluginInputChannels,
++                                            plugin.getNumOutputChannelsGivenInputs (incomingChannels));
++
++    // A mono plugin running multi-mono processes both sides of a stereo signal.
++    if (auto ep = dynamic_cast<ExternalPlugin*> (&plugin); ep != nullptr && ep->isMultiMono() && incomingChannels == 2)
++        effectivePluginChannels = 2;
+ 
+     // Determine maxNumChannels for the PluginNode
+     // If the plugin is on a track/clip without sidechain, use the effective channel count.
+diff --git a/modules/tracktion_engine/plugins/external/tracktion_ExternalPlugin.cpp b/modules/tracktion_engine/plugins/external/tracktion_ExternalPlugin.cpp
+index 0c52e0482a0..a7cefbc9b91 100644
+--- a/modules/tracktion_engine/plugins/external/tracktion_ExternalPlugin.cpp
++++ b/modules/tracktion_engine/plugins/external/tracktion_ExternalPlugin.cpp
+@@ -1189,6 +1189,19 @@ void ExternalPlugin::initialise (const PluginInitialisationInfo& info)
+             pi->prepareToPlay (info.sampleRate, info.blockSizeSamples);
+         }
+ 
++        if (multiMonoPartner != nullptr)
++        {
++            // Bring the partner up to date with everything (presets, loaded
++            // files...), not only the parameters synced while playing.
++            juce::MemoryBlock state;
++            pi->getStateInformation (state);
++
++            if (state.getSize() > 0)
++                multiMonoPartner->setStateInformation (state.getData(), (int) state.getSize());
++
++            multiMonoPartner->prepareToPlay (info.sampleRate, info.blockSizeSamples);
++        }
++
+         lastSampleRate = info.sampleRate;
+         lastBlockSizeSamples = info.blockSizeSamples;
+ 
+@@ -1204,6 +1217,9 @@ void ExternalPlugin::initialise (const PluginInitialisationInfo& info)
+         pi->setPlayHead (nullptr);
+         playhead = std::make_unique<PluginPlayHead> (*this);
+         pi->setPlayHead (playhead.get());
++
++        if (multiMonoPartner != nullptr)
++            multiMonoPartner->setPlayHead (playhead.get());
+     }
+     else
+     {
+@@ -1223,6 +1239,9 @@ void ExternalPlugin::deinitialise()
+         const juce::ScopedLock sl (processMutex);
+         pi->setPlayHead (nullptr); // must be done first!
+ 
++        if (multiMonoPartner != nullptr)
++            multiMonoPartner->setPlayHead (nullptr);
++
+         if (playhead != nullptr)
+             playhead->setCurrentContext (nullptr);
+     }
+@@ -1235,6 +1254,9 @@ void ExternalPlugin::reset()
+         CRASH_TRACER_PLUGIN (getDebugName());
+         const juce::ScopedLock sl (processMutex);
+         pi->reset();
++
++        if (multiMonoPartner != nullptr)
++            multiMonoPartner->reset();
+     }
+ }
+ 
+@@ -1398,7 +1420,11 @@ void ExternalPlugin::applyToBuffer (const PluginRenderContext& fc)
+         auto numOutputChannels = pi->getTotalNumOutputChannels();
+         auto numChansToProcess = std::max (std::max (1, numInputChannels), numOutputChannels);
+ 
+-        if (destNumChans == numChansToProcess)
++        if (destNumChans == 2 && processMultiMono (fc, processedBypass))
++        {
++            // done: left through this instance, right through its partner
++        }
++        else if (destNumChans == numChansToProcess)
+         {
+             processPluginBlock (*pi, fc, processedBypass);
+         }
+@@ -1477,6 +1503,93 @@ void ExternalPlugin::applyToBuffer (const PluginRenderContext& fc)
+     }
+ }
+ 
++void ExternalPlugin::createMultiMonoPartner()
++{
++    multiMonoPartner.reset();
++
++    // Only plugins whose scanned description says one in, one out (the
++    // instance itself may report a wider layout it doesn't really process),
++    // and only those that can be created synchronously.
++    auto scanned = findMatchingPlugin();
++
++    if (scanned == nullptr || scanned->numInputChannels != 1 || scanned->numOutputChannels != 1 || scanned->isInstrument
++         || requiresAsyncInstantiation (engine, *scanned))
++        return;
++
++    auto& dm = engine.getDeviceManager();
++    juce::String error;
++
++    if (auto partner = engine.getPluginManager().createPluginInstance (*scanned, dm.getSampleRate(), dm.getBlockSize(), error))
++    {
++        partner->enableAllBuses();
++        multiMonoPartner = std::move (partner);
++    }
++}
++
++void ExternalPlugin::syncMultiMonoPartnerParameters()
++{
++    auto pi = getAudioPluginInstance();
++    const auto& from = pi->getParameters();
++    const auto& to = multiMonoPartner->getParameters();
++
++    for (int i = 0, n = std::min (from.size(), to.size()); i < n; ++i)
++    {
++        const auto v = from.getUnchecked (i)->getValue();
++
++        if (std::abs (to.getUnchecked (i)->getValue() - v) > 1.0e-6f)
++            to.getUnchecked (i)->setValue (v);
++    }
++}
++
++bool ExternalPlugin::processMultiMono (const PluginRenderContext& fc, bool processedBypass)
++{
++    if (multiMonoPartner == nullptr)
++        return false;
++
++    syncMultiMonoPartnerParameters();
++
++    auto pi = getAudioPluginInstance();
++    const auto numSamples = fc.bufferNumSamples;
++
++    // Each instance gets a buffer as wide as it reports, its own channel
++    // in every slot, and gives back its first channel.
++    auto runOne = [&] (juce::AudioPluginInstance& instance, int channel, juce::MidiBuffer& midi)
++    {
++        const auto width = std::max (1, std::max (instance.getTotalNumInputChannels(), instance.getTotalNumOutputChannels()));
++        AudioScratchBuffer asb (width, numSamples);
++
++        for (int i = 0; i < width; ++i)
++            asb.buffer.copyFrom (i, 0, *fc.destBuffer, channel, fc.bufferStartSample, numSamples);
++
++        const auto dry = dryGain->getCurrentValue();
++        const auto wet = wetGain->getCurrentValue();
++
++        AudioScratchBuffer dryAudio (1, numSamples);
++        dryAudio.buffer.copyFrom (0, 0, asb.buffer, 0, 0, numSamples);
++
++        if (processedBypass)
++            instance.processBlockBypassed (asb.buffer, midi);
++        else
++            instance.processBlock (asb.buffer, midi);
++
++        zeroDenormalisedValuesIfNeeded (asb.buffer);
++
++        if (wet < 0.999f)
++            asb.buffer.applyGain (0, 0, numSamples, wet);
++
++        if (dry > 0.00004f)
++            asb.buffer.addFrom (0, 0, dryAudio.buffer, 0, 0, numSamples, dry);
++
++        fc.destBuffer->copyFrom (channel, fc.bufferStartSample, asb.buffer, 0, 0, numSamples);
++    };
++
++    // The partner sees the same MIDI; only the main instance's MIDI output counts.
++    multiMonoMidi = midiBuffer;
++    runOne (*pi, 0, midiBuffer);
++    runOne (*multiMonoPartner, 1, multiMonoMidi);
++    return true;
++}
++
+ void ExternalPlugin::processPluginBlock (juce::AudioPluginInstance& pluginInstance, const PluginRenderContext& fc, bool processedBypass)
+ {
+     // N.B. The processMutex is already locked by the calling function
+@@ -1898,6 +2011,7 @@ void ExternalPlugin::completePluginInstanceCreation (std::unique_ptr<juce::Audio
+     loadedInstance = LoadedInstance::create (*this, std::move (newInstance));
+     hasLoadedInstance = true;
+     isAsyncInitialising = false;
++    createMultiMonoPartner();
+ 
+     auto pi = getAudioPluginInstance();
+ 
+@@ -1934,6 +2048,13 @@ void ExternalPlugin::deletePluginInstance()
+     araBinding.reset();
+    #endif
+ 
++    if (multiMonoPartner != nullptr)
++    {
++        const juce::ScopedLock sl (processMutex);
++        multiMonoPartner->setPlayHead (nullptr);
++        AsyncPluginDeleter::getInstance()->deletePlugin (std::move (multiMonoPartner));
++    }
++
+     if (loadedInstance)
+     {
+         if (auto pi = loadedInstance->releaseInstance())
+diff --git a/modules/tracktion_engine/plugins/external/tracktion_ExternalPlugin.h b/modules/tracktion_engine/plugins/external/tracktion_ExternalPlugin.h
+index 4ecc96d73ca..e5d401144a8 100644
+--- a/modules/tracktion_engine/plugins/external/tracktion_ExternalPlugin.h
++++ b/modules/tracktion_engine/plugins/external/tracktion_ExternalPlugin.h
+@@ -255,6 +255,22 @@ private:
+     void updateDebugName();
+     void processPluginBlock (juce::AudioPluginInstance&, const PluginRenderContext&, bool processedBypass);
+ 
++public:
++    /** True when this mono plugin runs multi-mono (a second instance for the
++        right channel) -- the graph then gives it both channels. */
++    bool isMultiMono() const noexcept   { return multiMonoPartner != nullptr; }
++
++private:
++    // Multi-mono (as Pro Tools does it): a plugin with a mono main bus
++    // (one input, one output) on a stereo signal gets a second instance for
++    // the right channel, whose parameters follow the first's every block and
++    // whose whole state is copied over whenever the plugin is (re)initialised.
++    std::unique_ptr<juce::AudioPluginInstance> multiMonoPartner;
++    juce::MidiBuffer multiMonoMidi;
++    void createMultiMonoPartner();
++    void syncMultiMonoPartnerParameters();
++    bool processMultiMono (const PluginRenderContext&, bool processedBypass);
++
+     std::unique_ptr<juce::PluginDescription> findMatchingPlugin() const;
+ 
+     void valueTreePropertyChanged (juce::ValueTree&, const juce::Identifier&) override;

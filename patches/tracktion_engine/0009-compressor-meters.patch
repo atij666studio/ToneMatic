@@ -1,0 +1,48 @@
+diff --git a/modules/tracktion_engine/plugins/effects/tracktion_Compressor.cpp b/modules/tracktion_engine/plugins/effects/tracktion_Compressor.cpp
+index a361e94e723..0abac80c46d 100644
+--- a/modules/tracktion_engine/plugins/effects/tracktion_Compressor.cpp
++++ b/modules/tracktion_engine/plugins/effects/tracktion_Compressor.cpp
+@@ -97,6 +97,18 @@ void CompressorPlugin::applyToBuffer (const PluginRenderContext& fc)
+     const bool useSidechain = useSidechainTrigger.get();
+     const float sidechainGain = dbToGain (sidechainDb.getCurrentValue());
+ 
++    auto peakDb = [&fc]
++    {
++        float peak = 0.0f;
++
++        for (int ch = 0; ch < juce::jmin (2, fc.destBuffer->getNumChannels()); ++ch)
++            peak = juce::jmax (peak, fc.destBuffer->getMagnitude (ch, fc.bufferStartSample, fc.bufferNumSamples));
++
++        return gainToDb (peak);
++    };
++
++    meterInputDb = peakDb();
++
+     float* b1 = fc.destBuffer->getWritePointer (0, fc.bufferStartSample);
+ 
+     if (fc.destBuffer->getNumChannels() >= 2)
+@@ -171,6 +183,9 @@ void CompressorPlugin::applyToBuffer (const PluginRenderContext& fc)
+     }
+ 
+     clearChannels (*fc.destBuffer, 2, -1, fc.bufferStartSample, fc.bufferNumSamples);
++
++    meterOutputDb = peakDb();
++    meterGainReductionDb = currentLevel > thresh ? gainToDb ((float) ((thresh + (currentLevel - thresh) * rat) / currentLevel)) : 0.0f;
+ }
+ 
+ float CompressorPlugin::getThreshold() const
+diff --git a/modules/tracktion_engine/plugins/effects/tracktion_Compressor.h b/modules/tracktion_engine/plugins/effects/tracktion_Compressor.h
+index 6859f6d83ea..578b4f3ae4c 100644
+--- a/modules/tracktion_engine/plugins/effects/tracktion_Compressor.h
++++ b/modules/tracktion_engine/plugins/effects/tracktion_Compressor.h
+@@ -45,6 +45,10 @@ public:
+ 
+     void restorePluginStateFromValueTree (const juce::ValueTree&) override;
+ 
++    /** What the plugin did to the last block, for meters (any thread): the input and output
++        peaks and the gain reduction at the end of it, in dB. */
++    std::atomic<float> meterInputDb { -100.0f }, meterOutputDb { -100.0f }, meterGainReductionDb { 0.0f };
++
+     static float getMinThreshold()      { return 0.01f; }
+     static float getMaxThreshold()      { return 1.0f; }
+ 

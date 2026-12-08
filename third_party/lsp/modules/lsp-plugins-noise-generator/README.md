@@ -1,0 +1,2 @@
+# lsp-plugins-noise-generator
+

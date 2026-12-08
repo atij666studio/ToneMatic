@@ -1,0 +1,29 @@
+diff --git a/modules/tracktion_engine/playback/tracktion_DeviceManager.cpp b/modules/tracktion_engine/playback/tracktion_DeviceManager.cpp
+index 50116158958..ff65278f986 100644
+--- a/modules/tracktion_engine/playback/tracktion_DeviceManager.cpp
++++ b/modules/tracktion_engine/playback/tracktion_DeviceManager.cpp
+@@ -1574,12 +1574,19 @@ void DeviceManager::addContext (EditPlaybackContext* c)
+         activeContexts.addIfNotAlreadyThere (c);
+     }
+ 
+-    for (int i = 200; --i >= 0;)
+-    {
++    // Wait for the audio callback to pick the new context up -- but only while
++    // a device is actually running (otherwise the stream time never moves),
++    // and for at most 200ms of real time: on Windows sleep (1) lasts ~15ms,
++    // so the old "200 x sleep (1)" froze the UI for ~3s per Edit opened.
++    auto device = deviceManager.getCurrentAudioDevice();
++
++    if (device == nullptr || ! device->isPlaying())
++        return;
++
++    const auto giveUpAt = juce::Time::getMillisecondCounterHiRes() + 200.0;
++
++    while (lastStreamTime == streamTime && juce::Time::getMillisecondCounterHiRes() < giveUpAt)
+         juce::Thread::sleep (1);
+-        if (lastStreamTime != streamTime)
+-            break;
+-    }
+ }
+ 
+ void DeviceManager::removeContext (EditPlaybackContext* c)

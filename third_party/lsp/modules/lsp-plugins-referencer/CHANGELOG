@@ -1,0 +1,49 @@
+*******************************************************************************
+* RECENT CHANGES
+*******************************************************************************
+
+=== 1.0.12 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.11 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.10 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.9 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.8 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.7 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.6 ===
+* Offline tasks are optimized for better floating-point computing.
+* Updated build scripts and dependencies.
+
+=== 1.0.5 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.4 ===
+* Improved display of measured loudness/peak values.
+* Added support of integrated loudness metering.
+* Reverted waveform rendering issues.
+* Updated build scripts and dependencies.
+
+=== 1.0.3 ===
+* Updated waveform graph rendering.
+* Updated build scripts and dependencies.
+
+=== 1.0.2 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.1 ===
+* Fixed typos.
+* Updated build scripts and dependencies.
+
+=== 1.0.0 ===
+* Initial release.
+

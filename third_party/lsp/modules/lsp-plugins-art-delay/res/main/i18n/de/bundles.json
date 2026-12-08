@@ -1,0 +1,11 @@
+{
+	"art_delay": {
+		"description": "Mithilfe dieses Plugins kann fast jedes gewünschte Delay erzeugt werden mit \nbis zu 16 Verzögerungslinien und 8 Tempoeinstellungen.\nFast alle Parameter können stufenlos automatisiert werden.",
+		"name": "Kunstvolles Delay"
+	},
+	"launcher": {
+		"art_delay_mono": "Mono",
+		"art_delay_stereo": "Stereo"
+	}
+}
+

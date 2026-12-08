@@ -1,0 +1,68 @@
+<plugin resizable="true">
+	<grid rows="2" cols="3" spacing="4">
+		<cell rows="2">
+			<group text="groups.gain" ipadding="0">
+				<grid rows="5" cols="1" expand="true">
+					<label text="labels.input" pad.h="6" pad.v="4"/>
+					<hbox fill="false" pad.h="6" pad.v="4">
+						<knob id="gin" pad.r="4"/>
+						<value id="gin" width.min="32"/>
+					</hbox>
+					<label text="labels.output" pad.h="6" pad.v="4"/>
+					<hbox fill="false" pad.h="6" pad.v="4">
+						<knob id="gout" pad.r="4"/>
+						<value id="gout" width.min="32"/>
+					</hbox>
+					<button id="fback" text="labels.feedback" height="22" width="68" ui:inject="Button_cyan" pad.h="6" pad.t="4" pad.b="8" hfill="true"/>
+				</grid>
+			</group>
+		</cell>
+
+		<group text="groups.parameters" ipadding="0" expand="true">
+			<grid rows="3" cols="5" expand="true">
+				<label text="labels.max_latency" pad.h="6" pad.v="4"/>
+				<cell rows="3"><vsep bg.color="bg" pad.h="2" hreduce="true"/></cell>
+				<label text="labels.signal.peak" width.min="64" pad.h="6" pad.v="4"/>
+				<cell rows="3"><vsep bg.color="bg" pad.h="2" hreduce="true"/></cell>
+				<label text="labels.absolute_threshold" width.min="64" pad.h="6" pad.v="4"/>
+
+				<knob id="mlat" pad.r="4" pad.h="6" pad.b="4"/>
+				<knob id="pthr" pad.r="4" pad.h="6" pad.b="4"/>
+				<knob id="athr" pad.r="4" pad.h="6" pad.b="4"/>
+
+				<value id="mlat" width.min="32" pad.h="6" pad.b="4"/>
+				<value id="pthr" width.min="32" pad.h="6" pad.b="4"/>
+				<value id="athr" width.min="32" pad.h="6" pad.b="4"/>
+			</grid>
+		</group>
+
+		<group text="groups.latency" expand="true">
+			<grid rows="4" cols="4" bg.color="bg_schema">
+				<cell cols="4">
+					<label text="labels.latency"/>
+				</cell>
+				<void expand="true"/>
+				<label text="labels.time_:ms" hfill="true" htext="1"/>
+				<indicator hfill="false" id="l_v" format="f7.3!" text_color="green" pad.l="6"/>
+				<void expand="true"/>
+
+				<void expand="true"/>
+				<label text="labels.units.samples" hfill="true" htext="1"/>
+				<indicator hfill="false" id="l_s" format="i7." text_color="green" pad.l="6"/>
+				<void expand="true"/>
+
+				<void expand="true"/>
+				<cell cols="2"><button hfill="true" text="labels.measure" id="ttrig" ui:inject="Button_yellow"/></cell>
+				<void expand="true"/>
+			</grid>
+		</group>
+		<cell cols="2">
+			<hbox bg.color="bg_schema" pad.l="6">
+				<label text="labels.chan.in"/>
+				<ledmeter vexpand="true" angle="0" height.min="192" hexpand="true">
+					<ledchannel id="ilvl" min="-72 db" max="12 db" log="true" type="rms_peak" peak.visibility="true" value.color="mono"/>
+				</ledmeter>
+			</hbox>
+		</cell>
+	</grid>
+</plugin>

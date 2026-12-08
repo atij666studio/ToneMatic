@@ -1,0 +1,29 @@
+{
+	"graph_eq": {
+		"bands": "Bandas",
+		"bands_1:16": "Bandas 1-16",
+		"bands_17:32": "Bandas 17-32",
+		"bands_l": "Bandas Izquierda",
+		"bands_l_1:16": "Bandas Izquierda 1-16",
+		"bands_l_17:32": "Bandas Izquierda 17-32",
+		"bands_m": "Bandas Medio",
+		"bands_m_1:16": "Bandas Medio 1-16",
+		"bands_m_17:32": "Bandas Medio 17-32",
+		"bands_r": "Bandas Derecha",
+		"bands_r_1:16": "Bandas Derecha 1-16",
+		"bands_r_17:32": "Bandas Derecha 17-32",
+		"bands_s": "Bandas Lateral",
+		"bands_s_1:16": "Bandas Lateral 1-16",
+		"bands_s_17:32": "Bandas Lateral 17-32",
+		
+		"slope": {
+			"bt48": "BT48",
+			"bt72": "BT72",
+			"bt96": "BT96",
+			"mt48": "MT48",
+			"mt72": "MT72",
+			"mt96": "MT96"
+		}
+	}
+}
+

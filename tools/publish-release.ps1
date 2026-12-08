@@ -1,0 +1,76 @@
+# Publishes a release of ToneMatic on GitHub -- where the website's download
+# and source buttons and Help > Check for Updates (src/UpdateCheck.h) look:
+#   https://github.com/atij666studio/ToneMatic/releases
+#
+# The release is tagged v<version> (Main.cpp getApplicationVersion), so raise
+# that version first (and CMakeLists.txt's), or nobody's Tonematic will see the
+# new one as newer. Its files:
+#   Tonematic-v<version>-Windows-x64-Setup.exe   the installer (tools\package-windows.ps1)
+#   Tonematic-v<version>-User-Guide.html         docs\UserGuide.html
+#   Tonematic-v<version>-Source.zip              the complete source, submodules included
+#                                                (GitHub's own "Source code" zip leaves them out)
+#
+# Run it in the public repository, with HEAD committed and pushed:
+#   powershell -ExecutionPolicy Bypass -File tools\publish-release.ps1 -Notes "What's new, in a line or two."
+# Needs the GitHub CLI (gh), signed in to the account that owns the repository.
+param(
+    [Parameter(Mandatory = $true)] [string] $Notes,
+    [string] $Repository = "atij666studio/ToneMatic",
+    [string] $BuildDir = "build-win"
+)
+
+$ErrorActionPreference = "Stop"
+$repo = Split-Path -Parent $PSScriptRoot
+
+$main = Get-Content (Join-Path $repo "src\Main.cpp") -Raw
+if ($main -notmatch 'getApplicationVersion\(\)\s*override\s*\{\s*return\s*"([^"]+)"') { throw "No version found in src\Main.cpp." }
+$version = $Matches[1]
+$tag = "v$version"
+
+$setup = Join-Path $repo "$BuildDir\dist\Tonematic-$version-setup.exe"
+if (-not (Test-Path $setup)) { throw "No installer at $setup -- run tools\package-windows.ps1 first." }
+
+if (git -C $repo status --porcelain --untracked-files=no --ignore-submodules=dirty) { throw "Uncommitted changes: the source zip is made from HEAD -- commit and push first." }
+
+gh release view $tag --repo $Repository --json tagName 2>$null | Out-Null
+if ($LASTEXITCODE -eq 0) { throw "$Repository already has $tag -- raise the version in src\Main.cpp (and CMakeLists.txt) first." }
+
+$stage = Join-Path $repo "$BuildDir\dist\release-$tag"
+if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
+New-Item -ItemType Directory -Force $stage | Out-Null
+
+$installer = Join-Path $stage "Tonematic-$tag-Windows-x64-Setup.exe"
+$guide = Join-Path $stage "Tonematic-$tag-User-Guide.html"
+Copy-Item $setup $installer
+Copy-Item (Join-Path $repo "docs\UserGuide.html") $guide
+
+# The complete source: this repository at HEAD, and every submodule (Tracktion
+# Engine, and JUCE inside it) at the commit it's pinned to, in one folder.
+$name = "Tonematic-$tag-Source"
+$tree = Join-Path $stage $name
+New-Item -ItemType Directory -Force $tree | Out-Null
+
+function Add-Archive([string] $from, [string] $into) {
+    New-Item -ItemType Directory -Force $into | Out-Null
+    $tar = Join-Path $stage "part.tar"
+    git -C $from archive --format=tar -o $tar HEAD
+    if ($LASTEXITCODE -ne 0) { throw "git archive failed in $from." }
+    tar -xf $tar -C $into
+    Remove-Item $tar
+}
+
+Add-Archive $repo $tree
+foreach ($sub in (git -C $repo submodule foreach --quiet --recursive 'echo $displaypath')) {
+    Add-Archive (Join-Path $repo $sub) (Join-Path $tree $sub)
+}
+
+$source = Join-Path $stage "$name.zip"
+tar -a -cf $source -C $stage $name
+if ($LASTEXITCODE -ne 0) { throw "Couldn't zip the source." }
+Remove-Item $tree -Recurse -Force
+
+gh release create $tag $installer $guide $source --repo $Repository --target (git -C $repo rev-parse HEAD) `
+    --title "ToneMatic $tag" --notes $Notes --latest
+if ($LASTEXITCODE -ne 0) { throw "The release wasn't created." }
+
+Write-Host "Published: https://github.com/$Repository/releases/tag/$tag"

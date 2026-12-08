@@ -1,0 +1,140 @@
+*******************************************************************************
+* RECENT CHANGES
+*******************************************************************************
+
+=== 1.0.37 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.36 ===
+* The Input Gain knob now controls the gain of input signal only and does not
+  affect the level of external sidechain or shared memory link.
+* Updated build scripts and dependencies.
+
+=== 1.0.35 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.34 ===
+* Re-numbered labels in plugins' metadata starting with 1.
+* Updated build scripts and dependencies.
+
+=== 1.0.33 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.32 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.31 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.30 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.29 ===
+* Fixed frequency range display.
+* Updated build scripts and dependencies.
+
+=== 1.0.28 ===
+* Added left/right and mid/side linking in the UI.
+* Added audio pre-mixing controls.
+* Updated build scripts and dependencies.
+
+=== 1.0.27 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.26 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.25 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.24 ===
+* Fixed compilation on modern compilers.
+* Updated build scripts and dependencies.
+
+=== 1.0.23 ===
+* Added support of sidechain passed by shared memory link.
+* Updated build scripts and dependencies.
+
+=== 1.0.22 ===
+* Fixed improper phase compensation between Dry and Wet channels in
+  Linear Phase mode.
+* Updated build scripts and dependencies.
+
+=== 1.0.21 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.20 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.19 ===
+* Implemented Hold option.
+* Implemented Dry/Wet balance knob.
+* Updated behaviour of split editing in UI.
+* Updated build scripts and dependencies.
+
+=== 1.0.18 ===
+* Implemented automatic scale of spectrum graph switch.
+* Aligned the height of the blocks in "cgroup".
+* Implemented split frequency display.
+* Threshold markers are now editable.
+* Updated build scripts and dependencies.
+
+=== 1.0.17 ===
+* Reduced CPU consumption for Linear Phase and Modern modes.
+* Reduced the rate of the gain curve update.
+* Updated build scripts and dependencies.
+
+=== 1.0.16 ===
+* Implemented SIMD-optimized curve and gain processing.
+* Updated build scripts and dependencies.
+
+=== 1.0.15 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.14 ===
+* Implemented L/R split mode for stereo versions of compressor.
+* Implemented Linear Phase operating mode.
+* Updated build scripts and dependencies.
+
+=== 1.0.13 ===
+* Fixed improper behaviour of the bypass switch.
+* Updated build scripts and dependencies.
+
+=== 1.0.12 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.11 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.10 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.9 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.8 ===
+* Updated build scripts and dependencies.
+
+=== 1.0.7 ===
+* Added 'Min' and 'Max' sidechain sources for the multiband compressor.
+* Updated build scripts and dependencies.
+
+=== 1.0.6 ===
+* Added negative boosting gain option in 'Boosting' mode.
+* Assigned more correct names for sidechain types.
+* Updated build scripts and dependencies.
+
+=== 1.0.5 ===
+* Added german translations (contributed by Johannes Guenther).
+* Updated build scripts and dependencies.
+* Small UI fixes related to output level meter.
+
+=== 1.0.4 ===
+* Fixed invalid phase compensation issue of the dry signal for 'Modern' mode.
+* Added all-pass phase compensation for the dry signal for the 'Classic' mode.
+* Updated dependencies and build scripts.
+* Updated build scripts and dependencies.
+
+=== 1.0.3 ===
+* Initial release.
+
