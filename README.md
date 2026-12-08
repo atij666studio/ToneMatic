@@ -76,6 +76,11 @@ cmake --build build-win --config Release --target TonematicSetup TonematicPlugin
 powershell -ExecutionPolicy Bypass -File tools\package-windows.ps1
 ```
 
+**On GitHub:** every push is built and packaged by GitHub Actions
+(`.github/workflows/windows.yml`; the installer is on the run's page).
+Pushing a version tag that matches `src/Main.cpp`, with the release notes as
+its message (`git tag -a v0.1.1 -m "..."`), publishes that release.
+
 **Tests:** `bash tools/regress.sh` (Git Bash) runs ToneMatic's own tests
 against a demo session; `bash tools/regress.sh <test> ...` runs some of them.
 

@@ -1,0 +1,82 @@
+# Builds ToneMatic for Windows on GitHub's machines (free for public repositories).
+#   - every push to main and every pull request: build and package; the installer
+#     is kept as a download on the run's page for 14 days
+#   - a pushed version tag (v0.1.1 ...): the same, then publishes the release with
+#     tools/publish-release.ps1 -- the installer, the User Guide and the complete
+#     source. The tag must match the version in src/Main.cpp. Release notes are the
+#     tag's message (git tag -a v0.1.1 -m "What's new").
+name: Windows build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write   # (publishing a release on a tag)
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 360
+
+    steps:
+      # Tracktion Engine names its JUCE submodule by SSH address; clone it over HTTPS.
+      - name: Submodules over HTTPS
+        run: 'git config --global url.https://github.com/.insteadOf git@github.com:'
+
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Disk space
+        run: Get-PSDrive -PSProvider FileSystem | Format-Table Name, @{n='Free GB';e={[int]($_.Free/1GB)}}
+
+      # The LSP plugins build with MSYS2's MinGW gcc and make (MSYS2 is on the runner).
+      - name: MSYS2 gcc and make (LSP plugins)
+        run: C:\msys64\usr\bin\pacman.exe -S --noconfirm --needed mingw-w64-x86_64-gcc make
+
+      - name: Inno Setup
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+
+      - name: Configure
+        run: cmake --preset windows
+
+      - name: Build
+        run: cmake --build build-win --config Release --target Tonematic TonematicSetup TonematicPluginHost --parallel 4
+
+      - name: Package
+        run: powershell -ExecutionPolicy Bypass -File tools\package-windows.ps1
+
+      - name: Disk space after the build
+        if: always()
+        run: Get-PSDrive -PSProvider FileSystem | Format-Table Name, @{n='Free GB';e={[int]($_.Free/1GB)}}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ToneMatic-Windows-installer
+          path: build-win/dist/Tonematic-*-setup.exe
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Publish the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $main = Get-Content src\Main.cpp -Raw
+          if ($main -notmatch 'getApplicationVersion\(\)\s*override\s*\{\s*return\s*"([^"]+)"' -or "v$($Matches[1])" -ne $tag) {
+              throw "Tag $tag doesn't match the version in src\Main.cpp -- raise it there first."
+          }
+          git fetch --force origin "refs/tags/${tag}:refs/tags/${tag}"
+          $notes = (git tag -l --format='%(contents)' $tag | Out-String).Trim()
+          if (-not $notes) { $notes = "ToneMatic $tag." }
+          powershell -ExecutionPolicy Bypass -File tools\publish-release.ps1 -Notes $notes
