@@ -402,7 +402,8 @@ void SandboxedPlugin::restorePluginStateFromValueTree (const juce::ValueTree& v)
 }
 
 //==============================================================================
-// The plugin's own window, from the host process, embedded here.
+// The plugin's own window, from the host process, embedded here (Windows: an HWND).
+#if JUCE_WINDOWS
 namespace
 {
     class SandboxEditor : public te::Plugin::EditorComponent
@@ -460,6 +461,7 @@ namespace
         juce::String message;
     };
 }
+#endif
 
 std::unique_ptr<te::Plugin::EditorComponent> SandboxedPlugin::createEditor()
 {

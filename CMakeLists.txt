@@ -137,6 +137,13 @@ if(EXISTS ${ATN}/engine/src/parametric_lstm.cpp)
         COMPILE_DEFINITIONS "JucePlugin_Name=\"AtiNAMatiC\";TONEMATIC=1")
 endif()
 
+# Linux fetches URLs (update check, downloads) through libcurl; Windows and macOS through their own APIs.
+if(UNIX AND NOT APPLE)
+    set(TONEMATIC_NEEDS_CURL TRUE)
+else()
+    set(TONEMATIC_NEEDS_CURL FALSE)
+endif()
+
 juce_add_gui_app(Tonematic
     PRODUCT_NAME "Tonematic"
     COMPANY_NAME "ATIJ 666 Studio"
@@ -144,8 +151,8 @@ juce_add_gui_app(Tonematic
     # Written from src/Branding.h by `Tonematic --write-icon resources/tonematic_icon.png`.
     ICON_BIG "${CMAKE_CURRENT_SOURCE_DIR}/resources/tonematic_icon.png"
     MICROPHONE_PERMISSION_ENABLED TRUE
-    MICROPHONE_PERMISSION_TEXT "Tonematic needs audio interface access to record."
-    NEEDS_CURL FALSE
+    MICROPHONE_PERMISSION_TEXT "ToneMatic needs audio interface access to record."
+    NEEDS_CURL ${TONEMATIC_NEEDS_CURL}
     NEEDS_WEB_BROWSER FALSE
     PLUGINHOST_AU TRUE
     PLUGINHOST_VST3 TRUE)
@@ -540,7 +547,10 @@ if(EXISTS "${TONEMATIC_GM_SF2}")
 endif()
 
 # The bundled open-source plugins (VST3s in Plugins/ next to the app).
-include(third_party/BundledPlugins.cmake)
+# (Windows for now: on macOS and Linux they're still to be ported to the build.)
+if(WIN32)
+    include(third_party/BundledPlugins.cmake)
+endif()
 foreach(p ${TONEMATIC_BUNDLED_PLUGINS})
     add_dependencies(Tonematic ${p})
 endforeach()
@@ -633,6 +643,8 @@ add_custom_command(TARGET TonematicPluginHost POST_BUILD
 # Its binaries (lib/) aren't kept in git: the first configure downloads
 # Microsoft's release, pinned by hash, and takes them from it.
 set(TONEMATIC_ORT_LIB "${CMAKE_CURRENT_SOURCE_DIR}/third_party/onnxruntime/lib")
+target_include_directories(Tonematic PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/third_party/onnxruntime/include)
+if(WIN32)
 if(NOT EXISTS "${TONEMATIC_ORT_LIB}/onnxruntime.dll")
     set(ort_zip "${CMAKE_BINARY_DIR}/downloads/onnxruntime-win-x64-1.31.0.zip")
     message(STATUS "Downloading ONNX Runtime 1.31.0 (83 MB) for the Stem Splitter...")
@@ -642,7 +654,6 @@ if(NOT EXISTS "${TONEMATIC_ORT_LIB}/onnxruntime.dll")
          PATTERNS "*/lib/onnxruntime.dll" "*/lib/onnxruntime.lib" "*/lib/onnxruntime_providers_shared.dll")
     file(COPY "${CMAKE_BINARY_DIR}/downloads/onnxruntime-win-x64-1.31.0/lib/" DESTINATION "${TONEMATIC_ORT_LIB}")
 endif()
-target_include_directories(Tonematic PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/third_party/onnxruntime/include)
 target_link_libraries(Tonematic PRIVATE ${TONEMATIC_ORT_LIB}/onnxruntime.lib delayimp)
 target_link_options(Tonematic PRIVATE /DELAYLOAD:onnxruntime.dll)
 add_custom_command(TARGET Tonematic POST_BUILD
@@ -650,6 +661,33 @@ add_custom_command(TARGET Tonematic POST_BUILD
         ${TONEMATIC_ORT_LIB}/onnxruntime.dll
         ${TONEMATIC_ORT_LIB}/onnxruntime_providers_shared.dll
         $<TARGET_FILE_DIR:Tonematic>)
+else()
+    # macOS (Apple Silicon) and Linux (x64): Microsoft's builds of the same
+    # version, linked normally and copied next to the executable, which finds
+    # it there (rpath @executable_path / $ORIGIN).
+    if(APPLE)
+        set(ort_name onnxruntime-osx-arm64-1.31.0)
+        set(ort_hash 1031b36dd3bdaa8d976a6130d9cf2a05e9be320b93ae804f8427b91dc3432afc)
+        set(ort_file libonnxruntime.1.31.0.dylib)
+        set(ort_rpath "@executable_path")
+    else()
+        set(ort_name onnxruntime-linux-x64-1.31.0)
+        set(ort_hash cc5c72baf5ae5c8238a6841f0897227be2d02826b9cf98eaf02fdefaeeb03a57)
+        set(ort_file libonnxruntime.so.1)
+        set(ort_rpath "$ORIGIN")
+    endif()
+    set(ort_dir "${CMAKE_BINARY_DIR}/downloads/${ort_name}")
+    if(NOT EXISTS "${ort_dir}/lib/${ort_file}")
+        message(STATUS "Downloading ONNX Runtime 1.31.0 for the Stem Splitter...")
+        file(DOWNLOAD "https://github.com/microsoft/onnxruntime/releases/download/v1.31.0/${ort_name}.tgz"
+             "${CMAKE_BINARY_DIR}/downloads/${ort_name}.tgz" EXPECTED_HASH SHA256=${ort_hash})
+        file(ARCHIVE_EXTRACT INPUT "${CMAKE_BINARY_DIR}/downloads/${ort_name}.tgz" DESTINATION "${CMAKE_BINARY_DIR}/downloads")
+    endif()
+    target_link_libraries(Tonematic PRIVATE "${ort_dir}/lib/${ort_file}")
+    set_target_properties(Tonematic PROPERTIES BUILD_RPATH "${ort_rpath}" INSTALL_RPATH "${ort_rpath}")
+    add_custom_command(TARGET Tonematic POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy "${ort_dir}/lib/${ort_file}" "$<TARGET_FILE_DIR:Tonematic>/${ort_file}")
+endif()
 
 # whisper.cpp (ggml-org, MIT; v1.9.5 source in third_party/whisper.cpp, the
 # CPU backend only) for speech-to-text (src/SpeechToText.*). Static, no
@@ -665,6 +703,7 @@ set(GGML_AVX2 ON CACHE BOOL "" FORCE)
 set(GGML_FMA ON CACHE BOOL "" FORCE)
 set(GGML_F16C ON CACHE BOOL "" FORCE)
 set(GGML_OPENMP OFF CACHE BOOL "" FORCE)
+set(GGML_METAL OFF CACHE BOOL "" FORCE)   # (macOS: the CPU backend too, as everywhere)
 set(GGML_BACKEND_DL OFF CACHE BOOL "" FORCE)
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
 add_subdirectory(third_party/whisper.cpp EXCLUDE_FROM_ALL)
@@ -685,9 +724,16 @@ target_link_libraries(Tonematic PRIVATE tonematic_languages)
 # src/LinkSession.cpp sees Link and asio (winsock clashes with JUCE's headers).
 set_source_files_properties(src/LinkSession.cpp PROPERTIES
     INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/third_party/link/include;${CMAKE_CURRENT_SOURCE_DIR}/third_party/link/asio/include"
-    COMPILE_DEFINITIONS "LINK_PLATFORM_WINDOWS=1;INCL_EXTRA_HTON_FUNCTIONS=1;_WIN32_WINNT=0x0601;ASIO_STANDALONE=1;NOMINMAX=1;WIN32_LEAN_AND_MEAN=1"
     SKIP_PRECOMPILE_HEADERS ON)
-target_link_libraries(Tonematic PRIVATE ws2_32 iphlpapi winmm sapi ole32)   # (sapi: the Vocal Synth's voices)
+if(WIN32)
+    set_property(SOURCE src/LinkSession.cpp PROPERTY COMPILE_DEFINITIONS
+        "LINK_PLATFORM_WINDOWS=1;INCL_EXTRA_HTON_FUNCTIONS=1;_WIN32_WINNT=0x0601;ASIO_STANDALONE=1;NOMINMAX=1;WIN32_LEAN_AND_MEAN=1")
+    target_link_libraries(Tonematic PRIVATE ws2_32 iphlpapi winmm sapi ole32)   # (sapi: the Vocal Synth's voices)
+elseif(APPLE)
+    set_property(SOURCE src/LinkSession.cpp PROPERTY COMPILE_DEFINITIONS "LINK_PLATFORM_MACOSX=1;ASIO_STANDALONE=1")
+else()
+    set_property(SOURCE src/LinkSession.cpp PROPERTY COMPILE_DEFINITIONS "LINK_PLATFORM_LINUX=1;ASIO_STANDALONE=1")
+endif()
 
 # Lua 5.4 (MIT, source in third_party/lua) for Tonematic's scripts (src/Scripting.*).
 file(GLOB TONEMATIC_LUA_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/third_party/lua/src/*.c)

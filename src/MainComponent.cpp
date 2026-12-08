@@ -2078,8 +2078,11 @@ bool MainComponent::batchProcessSession (const juce::String& action, const juce:
         if (auto editor = PluginHosting::createEditorFor (*safe))
         {
             report << "window: " << editor->getWidth() << " x " << editor->getHeight() << ", "
+                  #if JUCE_WINDOWS
                    << (dynamic_cast<juce::HWNDComponent*> (editor->getNumChildComponents() > 0 ? editor->getChildComponent (0) : nullptr) != nullptr
-                         ? "the plugin's own, embedded" : "ToneMatic's panel") << juce::newLine;
+                         ? "the plugin's own, embedded" : "ToneMatic's panel")
+                  #endif
+                   << juce::newLine;
             editor.reset();
         }
 

@@ -1,5 +1,13 @@
 #include "SapiVoice.h"
 
+#ifndef _WIN32
+// SAPI is Windows' own: elsewhere there are no voices, and the Vocal Synth says so.
+namespace SapiVoice
+{
+    std::vector<std::wstring> voices()                                                    { return {}; }
+    bool speakToWav (const std::wstring&, const std::wstring&, int, int)                 { return false; }
+}
+#else
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <sapi.h>
@@ -101,3 +109,4 @@ bool speakToWav (const std::wstring& text, const std::wstring& wavPath, int voic
     return ok;
 }
 }
+#endif

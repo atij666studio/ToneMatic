@@ -93,7 +93,13 @@ juce::String checkModel (const juce::File& onnx, int* stems)
     {
         static Ort::Env env (ORT_LOGGING_LEVEL_ERROR, "ToneMatic check");
         Ort::SessionOptions options;
-        Ort::Session session (env, onnx.getFullPathName().toWideCharPointer(), options);
+        Ort::Session session (env,
+                              #if JUCE_WINDOWS
+                               onnx.getFullPathName().toWideCharPointer(),
+                              #else
+                               onnx.getFullPathName().toRawUTF8(),
+                              #endif
+                               options);
         Ort::AllocatorWithDefaultOptions allocator;
 
         if (session.GetInputCount() != 1 || session.GetOutputCount() != 1)
@@ -308,7 +314,13 @@ juce::String separate (const juce::AudioBuffer<float>& mix, std::vector<juce::Au
         Ort::SessionOptions options;
         options.SetIntraOpNumThreads (juce::jmax (1, juce::SystemStats::getNumCpus() - 1));
         options.SetGraphOptimizationLevel (GraphOptimizationLevel::ORT_ENABLE_ALL);
-        Ort::Session session (env, getModelFile (count).getFullPathName().toWideCharPointer(), options);
+        Ort::Session session (env,
+                             #if JUCE_WINDOWS
+                              getModelFile (count).getFullPathName().toWideCharPointer(),   // (ORTCHAR_T: wchar_t on Windows)
+                             #else
+                              getModelFile (count).getFullPathName().toRawUTF8(),
+                             #endif
+                              options);
         auto memory = Ort::MemoryInfo::CreateCpu (OrtArenaAllocator, OrtMemTypeDefault);
 
         const int total = mix.getNumSamples();

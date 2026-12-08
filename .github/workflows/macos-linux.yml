@@ -1,0 +1,93 @@
+# Builds ToneMatic for macOS (Apple Silicon) and Linux (x64) on GitHub's
+# machines (free for public repositories). The bundled plugins, Safe Mode and
+# the installer are Windows-only for now; everything else is built. Each run
+# keeps the app as a download on its page for 14 days.
+name: macOS and Linux builds
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: unix-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  macos:
+    runs-on: macos-14
+    timeout-minutes: 360
+    steps:
+      - name: Submodules over HTTPS
+        run: 'git config --global url.https://github.com/.insteadOf git@github.com:'
+
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --target Tonematic --parallel 4
+
+      - name: Starts
+        run: |
+          app=$(find build -name "Tonematic.app" -type d -maxdepth 4 | head -1)
+          echo "app: $app"
+          "$app/Contents/MacOS/Tonematic" --write-icon "$RUNNER_TEMP/icon.png"
+          ls -la "$RUNNER_TEMP/icon.png"
+
+      - name: Zip
+        run: |
+          app=$(find build -name "Tonematic.app" -type d -maxdepth 4 | head -1)
+          ditto -c -k --keepParent "$app" ToneMatic-macOS-arm64.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ToneMatic-macOS-arm64
+          path: ToneMatic-macOS-arm64.zip
+          retention-days: 14
+
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - name: Submodules over HTTPS
+        run: 'git config --global url.https://github.com/.insteadOf git@github.com:'
+
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libasound2-dev libjack-jackd2-dev libcurl4-openssl-dev \
+            libfreetype-dev libfontconfig1-dev libx11-dev libxcomposite-dev libxcursor-dev libxext-dev \
+            libxinerama-dev libxrandr-dev libxrender-dev libglu1-mesa-dev mesa-common-dev xvfb
+
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --target Tonematic --parallel 4
+
+      - name: Starts
+        run: |
+          dir=$(dirname "$(find build -name Tonematic -type f -perm -u+x | head -1)")
+          echo "app: $dir"
+          xvfb-run -a "$dir/Tonematic" --write-icon "$RUNNER_TEMP/icon.png"
+          ls -la "$RUNNER_TEMP/icon.png"
+
+      - name: Archive
+        run: |
+          dir=$(dirname "$(find build -name Tonematic -type f -perm -u+x | head -1)")
+          tar -czf ToneMatic-Linux-x64.tar.gz -C "$(dirname "$dir")" --transform "s|^$(basename "$dir")|ToneMatic|" "$(basename "$dir")"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ToneMatic-Linux-x64
+          path: ToneMatic-Linux-x64.tar.gz
+          retention-days: 14
