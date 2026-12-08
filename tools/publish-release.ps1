@@ -32,8 +32,12 @@ if (-not (Test-Path $setup)) { throw "No installer at $setup -- run tools\packag
 
 if (git -C $repo status --porcelain --untracked-files=no --ignore-submodules=dirty) { throw "Uncommitted changes: the source zip is made from HEAD -- commit and push first." }
 
-gh release view $tag --repo $Repository --json tagName 2>$null | Out-Null
-if ($LASTEXITCODE -eq 0) { throw "$Repository already has $tag -- raise the version in src\Main.cpp (and CMakeLists.txt) first." }
+# ("release not found" on stderr is the answer hoped for: Windows PowerShell would stop on it)
+$ErrorActionPreference = "Continue"
+gh release view $tag --repo $Repository --json tagName 2>&1 | Out-Null
+$exists = $LASTEXITCODE -eq 0
+$ErrorActionPreference = "Stop"
+if ($exists) { throw "$Repository already has $tag -- raise the version in src\Main.cpp (and CMakeLists.txt) first." }
 
 $stage = Join-Path $repo "$BuildDir\dist\release-$tag"
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
