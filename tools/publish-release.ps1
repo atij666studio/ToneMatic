@@ -73,7 +73,8 @@ foreach ($sub in (git -C $repo submodule foreach --quiet --recursive 'echo $disp
 $source = Join-Path $stage "$name.zip"
 & $tarExe -a -cf $source -C $stage $name
 if ($LASTEXITCODE -ne 0) { throw "Couldn't zip the source." }
-Remove-Item $tree -Recurse -Force
+# (the zip is made; a file still held open -- by a virus scanner, say -- can stay behind)
+Remove-Item $tree -Recurse -Force -ErrorAction SilentlyContinue
 
 gh release create $tag $installer $guide $source --repo $Repository --target (git -C $repo rev-parse HEAD) `
     --title "ToneMatic $tag" --notes $Notes --latest
