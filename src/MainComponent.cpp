@@ -3344,7 +3344,7 @@ bool MainComponent::batchProcessSession (const juce::String& action, const juce:
         }
 
         Themes::Theme mine = *Themes::find ("Logic Pro");
-        mine.file = {};
+        mine.file = juce::File();
         mine.name = Themes::uniqueName ("Regression Test Theme");
         mine.palette.toolSelected = 0xff12ab34;
         mine.elements.buttons = PT::ButtonLook::glossy;

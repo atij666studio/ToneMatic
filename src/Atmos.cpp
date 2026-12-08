@@ -302,7 +302,7 @@ namespace
 
         if (std::unique_ptr<juce::AudioFormatReader> r { engine.getAudioFileFormatManager().readFormatManager.createReaderFor (f) })
         {
-            const int n = (int) juce::jmin<juce::int64> (frames, r->lengthInSamples);
+            const int n = (int) std::min<juce::int64> (frames, r->lengthInSamples);
             r->read (&b, 0, n, 0, true, true);
         }
 
@@ -500,7 +500,7 @@ namespace
 
         for (juce::int64 pos = 0; pos < frames; pos += blockFrames)
         {
-            const int n = (int) juce::jmin<juce::int64> (blockFrames, frames - pos);
+            const int n = (int) std::min<juce::int64> (blockFrames, frames - pos);
             block.clear();
             fill (pos, n, block);
             auto* b = bytes.get();
@@ -1176,7 +1176,7 @@ Report importADM (te::Edit& edit, const juce::File& file, const juce::File& audi
 
     for (juce::int64 pos = 0; pos < frames; pos += blockFrames)
     {
-        const int n = (int) juce::jmin<juce::int64> (blockFrames, frames - pos);
+        const int n = (int) std::min<juce::int64> (blockFrames, frames - pos);
         in.read (raw.get(), n * align);
 
         for (int i = 0; i < n; ++i)
@@ -1773,7 +1773,7 @@ juce::String test (te::Edit& edit, const juce::File& folder)
     if (dataStart > 0 && channels > 0)
     {
         in.setPosition (dataStart);
-        const int frames = (int) juce::jmin<juce::int64> (dataSize / (channels * 3), (juce::int64) masterRate * 8);
+        const int frames = (int) std::min<juce::int64> (dataSize / (channels * 3), (juce::int64) masterRate * 8);
         std::vector<double> energy ((size_t) channels, 0.0);
         juce::HeapBlock<juce::uint8> buffer ((size_t) frames * (size_t) channels * 3);
         in.read (buffer.get(), frames * channels * 3);
@@ -1816,7 +1816,7 @@ juce::String test (te::Edit& edit, const juce::File& folder)
 
         if (std::unique_ptr<juce::AudioFormatReader> reader { juce::WavAudioFormat().createReaderFor (ambi.file.createInputStream().release(), true) })
         {
-            const int frames = (int) juce::jmin<juce::int64> (reader->lengthInSamples, (juce::int64) masterRate * 8);
+            const int frames = (int) std::min<juce::int64> (reader->lengthInSamples, (juce::int64) masterRate * 8);
             juce::AudioBuffer<float> b ((int) reader->numChannels, frames);
             reader->read (&b, 0, frames, 0, true, true);
             r << "  " << (int) reader->numChannels << " channels; W " << juce::String (juce::Decibels::gainToDecibels (b.getRMSLevel (0, 0, frames)), 1)
@@ -1845,7 +1845,7 @@ juce::String test (te::Edit& edit, const juce::File& folder)
 
     if (std::unique_ptr<juce::AudioFormatReader> reader { juce::WavAudioFormat().createReaderFor (speakers.file.createInputStream().release(), true) })
     {
-        const int frames = (int) juce::jmin<juce::int64> (reader->lengthInSamples, (juce::int64) masterRate * 8);
+        const int frames = (int) std::min<juce::int64> (reader->lengthInSamples, (juce::int64) masterRate * 8);
         juce::AudioBuffer<float> b ((int) reader->numChannels, frames);
         reader->read (&b, 0, frames, 0, true, true);
         const char* fileOrder[] = { "L", "R", "C", "LFE", "Lrs", "Rrs", "Lss", "Rss", "Ltf", "Rtf", "Ltr", "Rtr" };
@@ -1900,7 +1900,7 @@ juce::String test (te::Edit& edit, const juce::File& folder)
 
             if (std::unique_ptr<juce::AudioFormatReader> rd { juce::WavAudioFormat().createReaderFor (f.createInputStream().release(), true) })
             {
-                juce::AudioBuffer<float> b ((int) rd->numChannels, (int) juce::jmin<juce::int64> (rd->lengthInSamples, 48000 * 8));
+                juce::AudioBuffer<float> b ((int) rd->numChannels, (int) std::min<juce::int64> (rd->lengthInSamples, 48000 * 8));
                 rd->read (&b, 0, b.getNumSamples(), 0, true, true);
 
                 for (int ch = 0; ch < b.getNumChannels(); ++ch)

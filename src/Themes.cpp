@@ -294,7 +294,7 @@ namespace Themes
     Theme fromValueTree (const juce::ValueTree& v)
     {
         Theme t = defaultTheme();
-        t.file = {};
+        t.file = juce::File();
         t.name = v.getProperty ("name", "Untitled").toString();
         t.description = v.getProperty ("description").toString();
 

@@ -1,4 +1,5 @@
 #include "SpeechToText.h"
+#include "PlatformPaths.h"
 #include "pt/PTColours.h"
 
 #include <whisper.h>
@@ -93,7 +94,7 @@ juce::String downloadModel (std::function<bool (double)> progress)
 
     if (part.getSize() != modelBytes)
     {
-        const auto curl = juce::File::getSpecialLocation (juce::File::windowsSystemDirectory).getChildFile ("curl.exe");
+        const auto curl = PlatformPaths::systemTool ("curl");
         juce::ChildProcess child;
 
         if (part.getSize() < 1024 * 1024)

@@ -1,4 +1,5 @@
 #include "InterfaceEditor.h"
+#include "PlatformPaths.h"
 #include "pt/PTColours.h"
 
 #if JUCE_WINDOWS
@@ -131,8 +132,7 @@ namespace
 
     juce::File programFiles (bool x86)
     {
-        return juce::File::getSpecialLocation (x86 ? juce::File::globalApplicationsDirectoryX86
-                                                   : juce::File::globalApplicationsDirectory);
+        return PlatformPaths::programFiles (x86);
     }
 
     // The first file matching the pattern up to four folders down.
@@ -177,7 +177,7 @@ namespace
             return findInUserFolders (place.file);
 
         if (folder.startsWith ("local:"))
-            return findIn (juce::File::getSpecialLocation (juce::File::windowsLocalAppData).getChildFile ("Programs")
+            return findIn (PlatformPaths::localAppData().getChildFile ("Programs")
                                .getChildFile (folder.substring (6)), place.file, 1);
 
         const bool x86 = folder.startsWith ("x86:");

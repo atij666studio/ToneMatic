@@ -1,4 +1,5 @@
 #include "SoundLibrary.h"
+#include "PlatformPaths.h"
 
 namespace SoundLibrary
 {
@@ -148,7 +149,7 @@ juce::String install (const Sound& s, std::function<void (float)> progress)
     if (! archive.hasFileExtension ("sf2"))
     {
         // Windows' own tar (libarchive) reads 7z, xz and bzip2.
-        auto tar = juce::File::getSpecialLocation (juce::File::windowsSystemDirectory).getChildFile ("tar.exe");
+        auto tar = PlatformPaths::systemTool ("tar");
         auto out = work.getChildFile ("x");
         out.createDirectory();
         juce::ChildProcess unpack;
@@ -163,7 +164,7 @@ juce::String install (const Sound& s, std::function<void (float)> progress)
         unpack.waitForProcessToFinish (600000);
 
         // The biggest SoundFont in it (some archives hold a small variant too).
-        sf2 = {};
+        sf2 = juce::File();
 
         for (auto& f : out.findChildFiles (juce::File::findFiles, true, "*.sf2"))
             if (! sf2.existsAsFile() || f.getSize() > sf2.getSize())

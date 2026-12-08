@@ -1,4 +1,5 @@
 #include "StemSplitter.h"
+#include "PlatformPaths.h"
 #include "SessionFiles.h"
 #include "EngineHelpers.h"
 
@@ -143,9 +144,9 @@ juce::Array<juce::File> findModelsOnComputer (juce::StringArray* lookedAt)
     // Where source-separation apps keep their models (RipX DAW, Ultimate
     // Vocal Remover, Demucs GUIs...), searched a few folders down.
     juce::Array<juce::File> roots;
-    const auto programs = juce::File::getSpecialLocation (juce::File::globalApplicationsDirectory);
-    const auto programsX86 = juce::File::getSpecialLocation (juce::File::globalApplicationsDirectoryX86);
-    const auto local = juce::File::getSpecialLocation (juce::File::windowsLocalAppData);
+    const auto programs = PlatformPaths::programFiles();
+    const auto programsX86 = PlatformPaths::programFiles (true);
+    const auto local = PlatformPaths::localAppData();
     const auto roaming = juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory);
     const auto programData = juce::File (juce::SystemStats::getEnvironmentVariable ("ProgramData", "C:\\ProgramData"));
     const auto documents = juce::File::getSpecialLocation (juce::File::userDocumentsDirectory);
@@ -236,7 +237,7 @@ juce::String downloadModel (std::function<bool (double)> progress, int stems)
     // 2. Windows' own curl (in every Windows 10 / 11): resumes, retries.
     if (firstError.isNotEmpty())
     {
-        const auto curl = juce::File::getSpecialLocation (juce::File::windowsSystemDirectory).getChildFile ("curl.exe");
+        const auto curl = PlatformPaths::systemTool ("curl");
 
         if (! curl.existsAsFile())
             return "The download failed (" + firstError + "), and Windows' curl isn't there to try again.";

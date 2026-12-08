@@ -222,7 +222,7 @@ namespace
         if (reader == nullptr)
             return "Couldn't read " + fileName;
 
-        const int length = (int) juce::jmin<juce::int64> (reader->lengthInSamples, (juce::int64) (reader->sampleRate * 4.0));
+        const int length = (int) std::min<juce::int64> (reader->lengthInSamples, (juce::int64) (reader->sampleRate * 4.0));
         juce::AudioBuffer<float> buffer ((int) juce::jmax (1u, reader->numChannels), length);
         reader->read (&buffer, 0, length, 0, true, true);
 
@@ -472,7 +472,7 @@ juce::String install (int kit, std::function<void (float)> progress)
             if (r == nullptr)
                 return 0.0;
 
-            const int n = (int) juce::jmin<juce::int64> (r->lengthInSamples, (juce::int64) (r->sampleRate * 0.15));
+            const int n = (int) std::min<juce::int64> (r->lengthInSamples, (juce::int64) (r->sampleRate * 0.15));
             juce::AudioBuffer<float> b (1, n);
             r->read (&b, 0, n, 0, true, false);
             int crossings = 0;

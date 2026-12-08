@@ -362,7 +362,7 @@ namespace ThemeEditor
                 {
                     working.description = "Based on " + working.name + ". " + working.description;
                     working.name = Themes::uniqueName (working.name + " (mine)");
-                    working.file = {};
+                    working.file = juce::File();
                     edit();
                     load (working);   // (the new name in the field)
                 }
@@ -491,7 +491,7 @@ namespace ThemeEditor
                     auto copy = working;
                     copy.description = "Based on " + working.name + ". " + working.description;
                     copy.name = Themes::uniqueName (working.name + " (mine)");
-                    copy.file = {};
+                    copy.file = juce::File();
                     Themes::saveUserTheme (copy);
                     choose (copy.name);
                 });
@@ -544,7 +544,7 @@ namespace ThemeEditor
                         }
 
                         theme->name = Themes::uniqueName (theme->name);
-                        theme->file = {};
+                        theme->file = juce::File();
                         Themes::saveUserTheme (*theme);
                         choose (theme->name);
                     });

@@ -61,7 +61,7 @@ namespace tonematic::dsp
 
     void MasterChain::updateFilters (const Settings& s)
     {
-        float now[std::size (lastFilters)];
+        decltype (lastFilters) now;
         now[0] = s.lowCutHz;
 
         for (int i = 0; i < 4; ++i)

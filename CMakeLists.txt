@@ -161,6 +161,7 @@ juce_generate_juce_header(Tonematic)
 
 target_sources(Tonematic PRIVATE
     src/Main.cpp
+    src/PlatformPaths.h
     src/MainComponent.h
     src/MainComponent.cpp
     src/MainMenuBar.h
@@ -460,6 +461,9 @@ target_link_options(Tonematic PRIVATE $<$<CXX_COMPILER_ID:MSVC>:/MAP>)
 # ships inside Tracktion). Without an engine, the Pitch Shifter and clip
 # stretching/warping silently do nothing (TimeStretcher::defaultMode = disabled).
 target_compile_definitions(Tonematic PRIVATE TRACKTION_ENABLE_TIMESTRETCH_SIGNALSMITH=1)
+
+# No web views anywhere in ToneMatic (on Linux one would need WebKitGTK).
+target_compile_definitions(Tonematic PRIVATE JUCE_WEB_BROWSER=0)
 
 # Hardware control surfaces: Tracktion's Mackie Control (MCU/XT) driver
 # (ControlSurfaces.h; AtijEngineBehaviour asks for only that one).
