@@ -30,7 +30,7 @@ jobs:
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 
       - name: Build
-        run: cmake --build build --target Tonematic --parallel 4
+        run: cmake --build build --target Tonematic --parallel 4 -- -k   # (-k: every error in one run)
 
       - name: Starts
         run: |
@@ -72,7 +72,7 @@ jobs:
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 
       - name: Build
-        run: cmake --build build --target Tonematic --parallel 4
+        run: cmake --build build --target Tonematic --parallel 4 -- -k   # (-k: every error in one run)
 
       - name: Starts
         run: |

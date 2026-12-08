@@ -1001,9 +1001,9 @@ namespace
 
         void resized() override
         {
+           #if JUCE_WINDOWS
             embedded.setBounds (getLocalBounds());
 
-           #if JUCE_WINDOWS
             // Resized here (the window's corner): the plugin agrees a size and takes it.
             if (created && resizable && ! settingSize)
             {
